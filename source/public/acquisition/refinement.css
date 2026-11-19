@@ -1,0 +1,54 @@
+@font-face{font-family:AxisX Latin;src:url(axisx-latin.woff2) format('woff2');font-weight:400 500;font-display:swap}
+@font-face{font-family:AxisX Latin;src:url(axisx-latin-bold.woff2) format('woff2');font-weight:600 900;font-display:swap}
+@font-face{font-family:AxisX Mono;src:url(axisx-mono.woff2) format('woff2');font-weight:400 900;font-display:swap}
+/* Matching typography and tactile control states for the intake desk. */
+:root { --font:Axis,"PingFang SC","Microsoft YaHei",sans-serif; }
+body { font-kerning:normal; }
+html:lang(zh) { line-break:strict; }
+::selection { background:#c6d9df; color:#122f40; }
+h1,h2,h3 { font-synthesis:none; text-wrap:balance; }
+.hero .intro h1 { font-size:clamp(34px,3.4vw,52px); line-height:1.4; letter-spacing:-.015em; }
+.hero .intro h1 span { color:#c1ced6; }
+.intro p { line-height:1.95; letter-spacing:.01em; color:#bbc9d2; }
+small { font-weight:400; }
+.routes h2,.deskhead h2,.supply-archive h2,.review-film h2,.simulator h2 { letter-spacing:-.012em; line-height:1.45; }
+.route-list button { position:relative; border-color:#ccd6dc; transition:background-color .22s,border-color .22s; }
+.route-list button strong { font-weight:500; line-height:1.55; }
+.route-list button>span { line-height:1.8; color:#586f7c; }
+.route-list button:after { content:''; height:1px; background:#638492; position:absolute; bottom:-1px; left:0; right:0; transform:scaleX(0); transform-origin:left; transition:transform .3s; }
+.route-list button[aria-pressed=true]:after,.route-list button:focus-visible:after { transform:scaleX(1); }
+.desk form { border-color:#cbd7dd; border-top-color:#63808f; box-shadow:0 5px 18px #172b3b04; }
+#panel>h2 { font-size:25px; letter-spacing:-.01em; line-height:1.5; }
+fieldset { padding-bottom:28px; margin-bottom:28px; border-color:#e0e6e9; }
+fieldset legend,.field { font-size:15px; line-height:1.8; letter-spacing:.01em; margin-bottom:14px; }
+.opts { gap:9px; }
+.opts label { background:#fafcfc; border-color:#d4dfe3; padding:11px 14px; line-height:1.65; transition:background-color .2s,border-color .2s,box-shadow .2s; }
+.opts label:has(:checked) { background:#eaf1f2; border-color:#73919d; box-shadow:inset 2px 0 #547986; color:#234859; }
+.opts input { accent-color:#436c7b; flex:none; width:14px; height:14px; }
+input:not([type=radio],[type=checkbox]),textarea { background:#fbfcfc; font-size:15px; border-color:#bdcdd5; transition:border-color .2s,box-shadow .2s; }
+input::placeholder,textarea::placeholder { color:#728793; opacity:1; font-size:14px; }
+input:not([type=radio],[type=checkbox]):focus,textarea:focus { background:#fff; border-color:#577c90; box-shadow:0 0 0 3px #7192a314; }
+.hint { font-size:13px; line-height:1.85; color:#627986; }
+aside summary { font-size:14px; line-height:1.7; }
+aside p { font-size:14px; line-height:1.9; color:#5f7480; }
+.am-note { color:#627a84!important; font-size:12px!important; }
+.am-detail p { color:#536f7b; font-size:13px; }
+.am-rights { color:#627e88; font-size:11px; }
+.estimate strong { font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+:is(button,a,input,textarea,select,summary):focus-visible { outline:2px solid #42697d; outline-offset:4px; }
+.btn b { display:inline-block; font-weight:400; transition:transform .25s; }
+@media(hover:hover) { .route-list button:hover:after { transform:scaleX(1); } .btn:hover b { transform:translate(2px,-2px); } }
+@media(max-width:760px) {
+ .hero .intro h1 { font-size:clamp(30px,8vw,38px); line-height:1.42; }
+ .intro p { font-size:15px; }
+ .supply-archive h2 { font-size:27px; }
+ .desk form { padding:25px 18px; }
+ .opts label { padding:10px 12px; font-size:13px; }
+ input:not([type=radio],[type=checkbox]),textarea { font-size:16px; }
+ fieldset { margin-bottom:25px; padding-bottom:25px; }
+ .mobile-recap .am-detail p { font-size:12px; }
+}
+@media(prefers-reduced-motion:reduce) { .route-list button:after,.btn b { transition:none; } }
+
+:root{--font:"AxisX Latin","Axis","PingFang SC","Microsoft YaHei",sans-serif;--mono:"AxisX Mono","Axis",Consolas,monospace;--sx-mono:var(--mono)}
+body{font-family:var(--font)}

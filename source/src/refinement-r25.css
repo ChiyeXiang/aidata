@@ -1,0 +1,19 @@
+/* R25: connected materials, quieter controls and optical depth. */
+.xf-optics{isolation:isolate;position:relative}
+.xf-continuity-mark{position:absolute;right:15px;bottom:16px;z-index:3;font:500 27px/1 var(--mono);color:#a9bcc9;opacity:.65;pointer-events:none;transition:opacity .8s,transform .8s}
+.xf-field[data-view=workspace] .xf-continuity-mark{opacity:.23;transform:scale(.8)}
+.xf-file.xf-pin>span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.xf-file.xf-pin small{font-size:9px;opacity:.6}.xf-file.xf-pin em{font-style:normal;letter-spacing:.03em;font-size:11px}
+.xf-file.xf-pin{backdrop-filter:blur(12px);transition:background .3s,border-color .3s,box-shadow .3s}
+.xf-file.xf-pin:hover{border-color:#b9d2e0;box-shadow:0 0 22px #8ac8e015}
+.xf-orbit{position:absolute;inset:15% 17%;border:1px solid #adcad516;border-radius:50%;transform:rotate(-28deg);pointer-events:none;z-index:2;mask-image:linear-gradient(90deg,transparent,#000,transparent);transition:opacity .8s}
+.xf-orbit:after{content:'';position:absolute;inset:-1px;border-radius:50%;background:conic-gradient(from 0deg,transparent 80%,#c9e9f044 92%,transparent);mask:radial-gradient(closest-side,transparent calc(100% - 1px),#000 100%);animation:axis-orbit 14s linear infinite}
+.xf-field[data-view=workspace] .xf-orbit{opacity:0}
+.xf-materials{gap:10px;letter-spacing:0}.xf-materials span{font-size:10px;min-width:0}
+.xf-specimen,.xf-console{transition:opacity 900ms cubic-bezier(.22,.61,.36,1),transform 1100ms cubic-bezier(.22,.61,.36,1)}
+.dc-selector{display:flex;gap:10px;flex-wrap:wrap}.dc-selector button{min-height:44px}
+.sa-chapters{box-shadow:0 8px 30px #142b3507}.sa-chapters a:after{background:linear-gradient(90deg,#8ca8b8,#365e76)}
+.sa-panel{isolation:isolate;overflow:hidden}.sa-panel:after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 95% 0,#afc8d222,transparent 65%)}
+@keyframes axis-orbit{to{transform:rotate(360deg)}}
+@media(max-width:620px){.xf-file.xf-pin{padding:5px 7px}.xf-file.xf-pin>span{gap:4px}.xf-file.xf-pin small{display:none}.xf-file.xf-pin em{font-size:10px}.xf-materials{gap:6px}.xf-materials span{font-size:9px}.xf-caption{flex-wrap:wrap;gap:5px}.dc-selector{gap:8px}.dc-selector button{font-size:11px;padding-inline:10px}}
+@media(prefers-reduced-motion:reduce){.xf-orbit:after{animation:none}.xf-continuity-mark,.xf-file.xf-pin,.xf-specimen,.xf-console{transition:none}}

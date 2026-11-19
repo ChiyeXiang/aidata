@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dist-custom/
+.prerender-*/
+.verify-*/
+.site-workflow/
+.openai/*.log
+*.tar.gz
+
+.video-v23/
+.video-render/
+.video-r23/

@@ -1,0 +1,9 @@
+AxisX uses subsets of Noto Sans SC Regular and Medium, Noto Sans Regular and Bold,
+and Noto Sans Mono Regular for website typography.
+Noto Sans SC copyright: (c) 2014-2021 Adobe (http://www.adobe.com/),
+with Reserved Font Name 'Source'.
+Noto Sans and Noto Sans Mono copyright:
+2010, 2012-2020 Google Inc.; 2015-2020 Google LLC.
+The web fonts have been subsetted and converted to WOFF / WOFF2.
+All included fonts remain subject to the SIL Open Font License below.
+

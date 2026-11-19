@@ -1,0 +1,169 @@
+{
+  "version": "23.0.0",
+  "new_videos": 32,
+  "resolution": "1600x900",
+  "frames_per_second": 24,
+  "type": "Interface walkthroughs based on supplied workspaces",
+  "files": [
+    {
+      "file": "public/meridian/backgrounds/future-en.mp4",
+      "duration": "11.000000",
+      "size": 295379
+    },
+    {
+      "file": "public/meridian/backgrounds/future-zh.mp4",
+      "duration": "11.000000",
+      "size": 285590
+    },
+    {
+      "file": "public/meridian/backgrounds/home-en.mp4",
+      "duration": "11.000000",
+      "size": 330415
+    },
+    {
+      "file": "public/meridian/backgrounds/home-zh.mp4",
+      "duration": "11.000000",
+      "size": 317794
+    },
+    {
+      "file": "public/meridian/backgrounds/meridian-en.mp4",
+      "duration": "11.000000",
+      "size": 261827
+    },
+    {
+      "file": "public/meridian/backgrounds/meridian-zh.mp4",
+      "duration": "11.000000",
+      "size": 253345
+    },
+    {
+      "file": "public/meridian/backgrounds/services-en.mp4",
+      "duration": "11.000000",
+      "size": 327248
+    },
+    {
+      "file": "public/meridian/backgrounds/services-zh.mp4",
+      "duration": "11.000000",
+      "size": 319971
+    },
+    {
+      "file": "public/meridian/backgrounds/work-en.mp4",
+      "duration": "11.000000",
+      "size": 272390
+    },
+    {
+      "file": "public/meridian/backgrounds/work-zh.mp4",
+      "duration": "11.000000",
+      "size": 260793
+    },
+    {
+      "file": "public/meridian/clips/reel-en.mp4",
+      "duration": "20.000000",
+      "size": 1120781
+    },
+    {
+      "file": "public/meridian/clips/reel-zh.mp4",
+      "duration": "20.000000",
+      "size": 1126633
+    },
+    {
+      "file": "public/meridian/v23/education-en.mp4",
+      "duration": "12.000000",
+      "size": 427072
+    },
+    {
+      "file": "public/meridian/v23/education-zh.mp4",
+      "duration": "12.000000",
+      "size": 414324
+    },
+    {
+      "file": "public/meridian/v23/finance-en.mp4",
+      "duration": "12.000000",
+      "size": 506987
+    },
+    {
+      "file": "public/meridian/v23/finance-zh.mp4",
+      "duration": "12.000000",
+      "size": 493423
+    },
+    {
+      "file": "public/meridian/v23/geology-en.mp4",
+      "duration": "12.000000",
+      "size": 515200
+    },
+    {
+      "file": "public/meridian/v23/geology-zh.mp4",
+      "duration": "12.000000",
+      "size": 502849
+    },
+    {
+      "file": "public/meridian/v23/legal-en.mp4",
+      "duration": "12.000000",
+      "size": 537180
+    },
+    {
+      "file": "public/meridian/v23/legal-zh.mp4",
+      "duration": "12.000000",
+      "size": 524726
+    },
+    {
+      "file": "public/meridian/v23/medical-en.mp4",
+      "duration": "12.000000",
+      "size": 462560
+    },
+    {
+      "file": "public/meridian/v23/medical-zh.mp4",
+      "duration": "12.000000",
+      "size": 449442
+    },
+    {
+      "file": "public/meridian/v23/mle-en.mp4",
+      "duration": "12.000000",
+      "size": 382173
+    },
+    {
+      "file": "public/meridian/v23/mle-zh.mp4",
+      "duration": "12.000000",
+      "size": 367032
+    },
+    {
+      "file": "public/meridian/v23/program-en.mp4",
+      "duration": "12.000000",
+      "size": 409657
+    },
+    {
+      "file": "public/meridian/v23/program-zh.mp4",
+      "duration": "12.000000",
+      "size": 399083
+    },
+    {
+      "file": "public/meridian/v23/stem-en.mp4",
+      "duration": "12.000000",
+      "size": 439476
+    },
+    {
+      "file": "public/meridian/v23/stem-zh.mp4",
+      "duration": "12.000000",
+      "size": 423174
+    },
+    {
+      "file": "public/meridian/v23/swe-en.mp4",
+      "duration": "12.000000",
+      "size": 471712
+    },
+    {
+      "file": "public/meridian/v23/swe-zh.mp4",
+      "duration": "12.000000",
+      "size": 465033
+    },
+    {
+      "file": "public/meridian/v23/trajectory-en.mp4",
+      "duration": "12.000000",
+      "size": 410710
+    },
+    {
+      "file": "public/meridian/v23/trajectory-zh.mp4",
+      "duration": "12.000000",
+      "size": 397654
+    }
+  ]
+}

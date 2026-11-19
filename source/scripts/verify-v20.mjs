@@ -1,0 +1,153 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+import {mkdtempSync,readFileSync,writeFileSync,existsSync,rmSync} from 'node:fs';
+import {resolve,join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import React,{act} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {CASES,STATS,DOMAINS} from '../src/content.js';
+import {PRODUCT_GUIDES,guideFor} from '../src/catalog/explainers.js';
+import {recoverRecords,linearFit,eulerTrace,responseDb,shutdownModel} from '../src/verification.js';
+import '../src/catalog/catalog.js';
+import '../src/catalog/engineering.js';
+import '../src/catalog/dataset-examples.js';
+import '../src/catalog/dataset-explorer.js';
+const {datasets,groups}=globalThis.AxisXCatalog;
+const {exampleFor,assetFor,renderAsset}=globalThis.AxisXExplorer;
+const root=process.cwd(),temp=mkdtempSync(join(root,'.verify-'));
+const routes=['/','/products','/services','/methodology','/delivery','/work','/meridian','/quality','/future','/architect','/lab','/trust','/about','/experts','/edge','/contact',...CASES.map(c=>'/work/'+c.slug)];
+const result={version:'20.0.0',datasets:datasets.length,cases:CASES.length,routes:0,examples:0,assets:0,interactions:[],browser_visual_qa:'Not performed: control-browser unavailable. DOM simulation is not a browser layout or native-dialog test.'};
+assert.equal(Object.keys(PRODUCT_GUIDES).length,24);assert.equal(DOMAINS.zh.length,12);assert.equal(DOMAINS.en.length,12);
+for(const d of datasets)for(const lang of ['zh','en']){
+ const guide=guideFor(d.id,lang);for(const key of ['purpose','use','input','output','acceptance','example','difference'])assert(guide[key]?.length>12,d.id+' '+lang+' '+key);
+ assert(PRODUCT_GUIDES[d.id].related.every(id=>datasets.some(x=>x.id===id)&&id!==d.id));
+}
+assert.equal(recoverRecords('{"id":"r1","parent":null}\n{"id":"r2","parent":"r1"}\n{"id":"r3"').records.length,2);
+assert.equal(recoverRecords('{"id":"r1","parent":"missing"}').linked,false);
+assert.equal(recoverRecords('{"id":"r1","parent":"r1"}').linked,false);
+assert.equal(recoverRecords('{"id":"r1","parent":"r2"}\n{"id":"r2","parent":"r1"}').linked,false);
+assert.equal(recoverRecords('{"id":"r1","parent":null}\n{"id":"r1","parent":null}').unique,false);
+assert.equal(recoverRecords('{"id":"","parent":null}').rejected.length,1);
+assert.deepEqual(linearFit([[0,1],[1,3],[2,5],[3,7]]),{a:2,b:1,residual:0});
+assert(Math.abs(eulerTrace(.2,5).at(-1)[1]-.32768)<1e-12);
+assert(Math.abs(responseDb(10)-(-20.043213737826427))<1e-10);
+assert.equal(shutdownModel({awaitCancellation:false,clearRegistry:true}).ordered,false);
+result.interactions.push('24 bilingual explanations and deterministic verification formulas, including damaged records and cyclic parents');
+assert.equal(datasets.length,24);assert.equal(new Set(datasets.map(d=>d.id)).size,24);assert.equal(CASES.length,10);
+for(const group of groups)assert.equal(datasets.filter(d=>d.group===group.id).length,group.count);
+for(const d of datasets){assert(d.description&&d.tasks.length&&d.structure.length&&d.evaluation);const e=exampleFor(d.id);if(!e)continue;result.examples++;for(const a of [...e.inputs,...e.artifacts,e.reference]){assert(renderAsset(a).length>20);result.assets++;}for(const stage of e.stages)assert(assetFor(e,stage.asset),d.id+' missing stage asset '+stage.asset);}
+try{
+ await build({entryPoints:['src/main.jsx'],outfile:join(temp,'site.mjs'),bundle:true,platform:'node',format:'esm',target:'node20',external:['react','react-dom','react-dom/client'],loader:{'.css':'empty','.woff':'empty'},define:{'import.meta.env.BASE_URL':'"/"','import.meta.env.VITE_ARCHITECT_API_URL':'""','import.meta.env.VITE_PUBLIC_SITE_URL':'"https://example.test"'},logLevel:'silent'});
+ const {JSDOM}=await import('jsdom');
+ const dom=new JSDOM('<!doctype html><html><body><div id="test-root"></div></body></html>',{url:'https://example.test/zh',pretendToBeVisual:true});
+ for(const name of ['window','document','navigator','HTMLElement','HTMLDialogElement','Event','MouseEvent','KeyboardEvent','localStorage','history','location'])Object.defineProperty(globalThis,name,{configurable:true,value:dom.window[name]});
+ globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ dom.window.matchMedia=()=>({matches:true,addEventListener(){},removeEventListener(){}});
+ dom.window.HTMLDialogElement.prototype.showModal=function(){this.open=true;};dom.window.HTMLDialogElement.prototype.close=function(){this.open=false;};
+ dom.window.HTMLMediaElement.prototype.play=()=>Promise.resolve();dom.window.HTMLMediaElement.prototype.pause=()=>{};
+ const {SiteView,routeFromLocation}=await import(pathToFileURL(join(temp,'site.mjs')).href);
+ for(const lang of ['zh','en'])for(const path of routes){
+  const html=renderToStaticMarkup(React.createElement(SiteView,{route:{lang,path,search:'',navigate(){}}}));
+  assert.equal((html.match(/<h1(?:\s|>)/g)||[]).length,1,lang+' '+path+' must have exactly one h1');
+  for(const [,src] of html.matchAll(/(?:src|data-src|poster)="(\/[^\"]+)"/g)){assert(existsSync(resolve(root,'public',src.slice(1))),'Missing asset '+src);}
+  for(const [,href] of html.matchAll(/href="(\/(?:zh|en)(?:[^\"]*))"/g)){const target=new URL(href.replaceAll('&amp;','&'),'https://example.test');const path=target.pathname.slice(3).replace(/\/$/,'')||'/';assert(routes.includes(path),'Broken route '+href);}
+  if(path==='/'||path==='/products'){for(const d of datasets)assert(html.includes('data-product-id="'+d.id+'"'),'Missing index product '+d.id);}
+  if(path==='/')for(const [value] of STATS[lang])assert(html.includes(value));
+  result.routes++;
+ }
+ // DOM integration checks exercise state transitions without launching a browser.
+ const {createRoot}=await import('react-dom/client');
+ const container=document.getElementById('test-root'),client=createRoot(container);
+ const render=(path='/',search='',lang='zh')=>act(async()=>{client.render(React.createElement(SiteView,{route:{path,search,lang,navigate(){}}}));});
+ const click=async el=>{assert(el,'Missing clickable target');await act(async()=>{el.dispatchEvent(new MouseEvent('click',{bubbles:true}));});};
+ const button=text=>[...document.querySelectorAll('button')].find(b=>b.textContent.includes(text));
+ await render();assert.equal(document.querySelectorAll('[data-product-id]').length,24);
+ for(const d of datasets){await click(document.querySelector('[data-product-id="'+d.id+'"] .ax-product-name'));assert(document.querySelector('dialog[open]'),'Detail did not open');assert(document.querySelector('.ax-detail-heading h2').textContent.includes(d.name));assert(document.querySelector('[data-guide="'+d.id+'"]'));assert(document.querySelector('.ax-product-explanation').textContent.includes(guideFor(d.id,'zh').acceptance));await click(document.querySelector('.ax-modal-toolbar button'));assert(!document.querySelector('dialog[open]'));}
+ result.interactions.push('24 product detail open / close journeys');
+ await click(document.querySelector('[data-product-id="ale"] .ax-pick'));await click(document.querySelector('[data-product-id="scicode"] .ax-pick'));assert.equal(JSON.parse(localStorage.getItem('axisx-data-atlas-selection-v1')).length,2);assert(document.querySelector('.ax-dock').textContent.includes('02'));
+ await click(button('对比规格'));assert(document.querySelector('.ax-compare').textContent.includes('SciCode'));await click(document.querySelector('.ax-modal-toolbar button'));result.interactions.push('Persistent shortlist and specification comparison');
+ await click(document.querySelector('[data-product-id="chartography"] .ax-product-name'));await click(document.getElementById('ax-tab-sample'));assert(document.querySelector('.ax-file-viewer'));const files=[...document.querySelectorAll('.ax-file-tabs button')];await click(files.at(-1));assert(document.querySelector('.ax-file-tabs button[aria-pressed=true]').textContent.includes(exampleFor('chartography').reference.name));await click(document.getElementById('ax-tab-trace'));await click([...document.querySelectorAll('.ax-stages button')].at(-1));assert.equal(document.querySelector('.ax-stages button[aria-current=step]').textContent,document.querySelector('.ax-stages li:last-child button').textContent);await click(document.querySelector('.ax-modal-toolbar button'));result.interactions.push('Input/reference material switching and trace step navigation');
+ await click(document.querySelector('.header-actions .header-cta'));const input=document.querySelector('.ax-request-fields input');await act(async()=>{Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype,'value').set.call(input,'Custom model goal');input.dispatchEvent(new Event('input',{bubbles:true}));});
+ assert.equal(document.querySelector('.ax-request-fields input').value,'Custom model goal');
+ const mail=document.querySelector('.ax-request-actions a');assert(new URL(mail.href).searchParams.get('body').includes('SciCode'));assert(new URL(mail.href).searchParams.get('body').includes('Custom model goal'));assert.equal(new URL(mail.href).pathname,'kevin@ziwuxx.com');assert(!document.querySelector('.ax-request button[type="submit"]'));await click(document.querySelector('.ax-modal-toolbar button'));await click(document.querySelector('.header-actions .header-cta'));assert.equal(document.querySelector('.ax-request-fields input').value,'Custom model goal');await click(document.querySelector('.ax-modal-toolbar button'));result.interactions.push('Edited request persists across dialog close and is serialized into the email draft');
+ await render('/products');assert.equal(document.querySelectorAll('.fx-product-row').length,24);await click([...document.querySelectorAll('.ax-group-tabs button')].find(b=>b.textContent.includes('行业定制')));assert.equal(document.querySelectorAll('.fx-product-row').length,2);await click(button('重置筛选'));assert.equal(document.querySelectorAll('.fx-product-row').length,24);result.interactions.push('Category filtering and reset');
+ await render('/products','?dataset=scicode&view=trace&step=2');assert(document.querySelector('dialog[open]'));assert(document.querySelector('#ax-tab-trace[aria-selected=true]'));result.interactions.push('Shared product URL opens the specified trace view');
+ await render('/quality');for(const q of globalThis.AxisXEngineering.qualityMethods){await click([...document.querySelectorAll('.ax-quality-tabs button')].find(b=>b.textContent.includes(q.name)));assert.equal(document.querySelector('.ax-quality-panel h3').textContent,q.headline);}result.interactions.push('All 6 quality dimensions reveal their acceptance evidence');
+ await render('/delivery');for(let groupIndex=0;groupIndex<groups.length;groupIndex++){await click(document.querySelectorAll('.ax-package-section .ax-group-tabs button')[groupIndex]);for(let fileIndex=0;fileIndex<3;fileIndex++){await click(document.querySelectorAll('.ax-package-filelist button')[fileIndex]);assert(document.querySelector('.ax-package-section figcaption').textContent.includes(globalThis.AxisXEngineering.artifactsFor(groups[groupIndex].id)[fileIndex].name));assert(document.querySelector('.ax-package-section .ax-asset').textContent.length>100);}}result.interactions.push('4 delivery directions × 3 package files switch correctly');
+ await render('/contact');await click(document.querySelector('.email-panel-body>.ax-primary'));await click([...document.querySelectorAll('.ax-request-products label')].find(x=>x.textContent==='DeepSWE').querySelector('input'));await click(document.querySelector('.ax-modal-toolbar button'));await click(document.querySelector('.email-panel-body>.ax-primary'));assert([...document.querySelectorAll('.ax-request-products label')].find(x=>x.textContent==='DeepSWE').querySelector('input').checked);await click(document.querySelector('.ax-modal-toolbar button'));result.interactions.push('Contact brief preserves product choices across closing and reopening');
+ history.replaceState({},'','/');assert.equal(routeFromLocation().lang,'zh');history.replaceState({},'','/en/products');assert.equal(routeFromLocation().lang,'en');assert.equal(routeFromLocation().path,'/products');history.replaceState({},'','/zh/products');assert.equal(routeFromLocation().lang,'zh');result.interactions.push('Chinese default and bilingual route resolution');
+
+ // V19: actual state changes in the new buyer-facing controls.
+ const setValue=async(selector,value)=>{const el=document.querySelector(selector);assert(el,selector);await act(async()=>{const proto=el.tagName==='TEXTAREA'?dom.window.HTMLTextAreaElement.prototype:dom.window.HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(proto,'value').set.call(el,String(value));el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));});};
+ await render('/');
+ await click(document.querySelector('[data-product-id="ale"] .ax-product-name'));
+ await click(document.querySelector('.ax-related-products button'));
+ assert.notEqual(document.querySelector('[data-guide]').dataset.guide,'ale');
+ const priorName=document.querySelector('.ax-detail-heading h2').textContent;
+ await click(document.querySelector('.ax-product-pagination button:last-child'));
+ assert.notEqual(document.querySelector('.ax-detail-heading h2').textContent,priorName);
+ await click(document.querySelector('.ax-modal-toolbar button'));
+ for(const id of ['ale','terminal-3','terminal-science','chartography','scicode']){
+  await click(document.getElementById('ax-show-'+id));await click([...document.querySelectorAll('.ax-segment button')].at(-1));assert(document.querySelector('[data-verifier="'+id+'"]'));
+  if(id==='ale'){await setValue('input[aria-label="M3 收入"]',200);assert(document.querySelector('.vx-values').textContent.includes('420'));}
+  if(id==='terminal-3'){await setValue('.vx-editor textarea','{"id":"r1","parent":"r1"}');assert(document.querySelector('.vx-checks [data-check=review]'));}
+  if(id==='terminal-science'){await click(document.querySelector('.vx-options button:last-child'));assert(!document.querySelector('.vx-values').textContent.includes('0.0000'));}
+  if(id==='chartography'){await setValue('input[aria-label="图表读数"]',-18);assert(document.querySelector('.vx-checks [data-check=review]'));}
+  if(id==='scicode'){await setValue('input[aria-label="Euler 步长"]',.1);assert(document.querySelector('.vx-values').textContent.includes('0.590490'));}
+  await click(document.querySelector('.vx-reset'));
+ }
+ result.interactions.push('5 interactive product checks respond to changed values; reset restores the original example');
+ await render('/work');assert.equal(document.querySelectorAll('[data-project-company]').length,14);assert(document.querySelector('.ax-experience-scope').textContent.includes('合作伙伴'));
+ await click([...document.querySelectorAll('.ax-experience-filters button')].find(x=>x.textContent==='教育与知识服务'));assert.equal(document.querySelectorAll('[data-project-company]').length,2);
+ result.interactions.push('14 source-grounded organizations filter by type; relationship qualification remains visible');
+ await render('/meridian');const originalFilm=document.querySelector('.ax-film video').getAttribute('src');await click(document.querySelectorAll('.ax-film-list button')[2]);assert.notEqual(document.querySelector('.ax-film video').getAttribute('src'),originalFilm);assert(document.querySelector('.ax-video-skeleton'));await act(async()=>document.querySelector('.ax-film video').dispatchEvent(new Event('loadedmetadata',{bubbles:true})));assert(!document.querySelector('.ax-video-skeleton'));assert(document.querySelector('.ax-film video').hasAttribute('controls'));assert(!document.querySelector('.ax-film video').hasAttribute('autoplay'));
+ result.interactions.push('Workflow film selection changes the video; skeleton clears on metadata; native controls enabled');
+ await render('/lab','?demo=finance');await setValue('input[aria-label="政策阈值"]',.7);assert.equal(document.querySelectorAll('.vx-review-desk [data-check=review]').length,0);
+ await render('/lab','?demo=medical');await click(document.querySelector('.vx-review-desk .vx-options button:last-child'));assert.equal(document.querySelectorAll('.vx-review-desk [data-check=review]').length,2);
+ await render('/lab','?demo=agent');await click(document.querySelector('.vx-review-desk .vx-options button:last-child'));assert(document.querySelector('.trace-mode-switch button:last-child').classList.contains('active'));assert.equal(document.querySelectorAll('.vx-review-desk [data-check=review]').length,0);
+ await render('/lab','?demo=swe');await click(document.querySelector('.vx-toggles input'));assert.equal(document.querySelectorAll('.vx-review-desk [data-check=review]').length,2);
+ result.interactions.push('4 workflow acceptance controls change visible outcomes; agent path shares state with the main trace');
+ await render('/');assert(document.querySelector('.ax-site-rail nav a[href="/zh/products"]'));assert(!document.querySelector('.ax-splash'),'Reduced-motion visitors must not receive the splash');assert([...document.querySelectorAll('.loop-video video')].every(v=>!v.hasAttribute('autoplay')));
+ const image=document.querySelector('.ax-hero-instrument img');assert(image);await act(async()=>image.dispatchEvent(new Event('load',{bubbles:true})));assert(document.querySelector('.ax-hero-instrument .ax-progressive.is-ready'));
+ await click(document.getElementById('ax-show-ale'));await act(async()=>document.getElementById('ax-show-ale').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true})));assert.notEqual(document.querySelector('.ax-sample-tabs [aria-selected=true]').id,'ax-show-ale');
+ result.interactions.push('SVG navigation, genuine image loading state, sample tab keyboard navigation, reduced-motion splash/video defaults');
+ await click(document.querySelector('.ax-custom-data button'));assert(document.querySelector('.ax-custom-fields'));assert(document.querySelector('.ax-custom-check input').checked);
+ await setValue('.ax-custom-fields input','Industrial inspection');await setValue('.ax-custom-fields textarea','Inspect annotations and verify expert agreement');
+ assert(new URL(document.querySelector('.ax-request-actions a').href).searchParams.get('body').includes('Industrial inspection'));
+ assert(new URL(document.querySelector('.ax-request-actions a').href).searchParams.get('body').includes('自定义数据'));
+ await click(document.querySelector('.ax-modal-toolbar button'));await click(document.querySelector('.ax-custom-data button'));assert.equal(document.querySelector('.ax-custom-fields input').value,'Industrial inspection');await click(document.querySelector('.ax-modal-toolbar button'));
+ await render('/about');assert.equal(document.querySelectorAll('.domain-grid>div').length,12);
+ await render('/work');assert.equal(document.querySelectorAll('.work-grid .case-card .ax-progressive img').length,10);
+ for(const c of CASES){await render('/work/'+c.slug);assert(document.querySelector('.ax-case-workspace img').getAttribute('src').includes('/meridian/screens/'));await click(document.querySelector('.ax-case-workspace-toolbar button:last-child'));assert(document.querySelector('.ax-case-native-film video[controls]'));await click(document.querySelector('.ax-case-workspace-toolbar button:first-child'));assert(document.querySelector('.ax-case-workspace img'));}
+ result.interactions.push('Custom data scope survives reopening and enters the email brief; 12 domain categories; 10 workbench concepts with original case films');
+
+
+ // V20: expert filtering, detail state, research evidence access and supplied scene navigation.
+ const selectValue=async(selector,value)=>{const el=document.querySelector(selector);assert(el,selector);await act(async()=>{Object.getOwnPropertyDescriptor(dom.window.HTMLSelectElement.prototype,'value').set.call(el,value);el.dispatchEvent(new Event('change',{bubbles:true}));});};
+ await render('/experts');assert.equal(document.querySelectorAll('.fx-profile-row').length,10);assert(document.querySelector('main[lang="en"]'));assert(document.querySelector('.fx-expert-count').textContent.includes('900+'));
+ await selectValue('select[aria-label="Expert domain"]','Law');assert.equal(document.querySelectorAll('.fx-profile-row').length,1);assert(document.querySelector('.fx-profile-detail h3').textContent.includes('Commercial law'));
+ await selectValue('select[aria-label="Expert region"]','APAC');assert.equal(document.querySelectorAll('.fx-profile-row').length,0);assert(document.querySelector('.fx-empty'));assert(!document.querySelector('.fx-console-cta'));
+ await click(button('Reset filters'));await selectValue('select[aria-label="Expert role"]','Reviewer');assert.equal(document.querySelectorAll('.fx-profile-row').length,3);
+ await click(button('Reset filters'));await setValue('input[aria-label="Search expert profiles"]','AX-107');assert.equal(document.querySelectorAll('.fx-profile-row').length,1);assert(document.querySelector('.fx-profile-detail h3').textContent.includes('Numerical methods'));
+ const expertMail=new URL(document.querySelector('.fx-console-cta').href);assert(expertMail.searchParams.get('body').includes('AX-107'));assert(expertMail.searchParams.get('body').includes('actual expert availability'));
+ await click(button('Reset filters'));await click(document.querySelectorAll('.fx-profile-row')[5]);assert(document.querySelector('.fx-profile-detail h3').textContent.includes('Experiment design'));
+ result.interactions.push('Expert directory: search, intersecting domain/region/role filters, empty state, reset, profile selection and scoped email draft; all public profiles marked illustrative');
+ await render('/edge');assert.equal(document.querySelectorAll('.fx-research-metrics>div').length,4);assert(document.querySelector('.fx-research-metrics').textContent.includes('1,593'));
+ await click(button('Check numeric tolerance'));assert(document.querySelector('.fx-pass'));
+ await selectValue('select[aria-label="Evidence version"]','prior');await click(button('Check numeric tolerance'));assert(document.querySelector('.fx-fail'));
+ await setValue('input[aria-label="Candidate revenue answer"]','20654.64');await click(button('Check numeric tolerance'));assert(document.querySelector('.fx-pass'));
+ await setValue('input[aria-label="Candidate revenue answer"]','');await click(button('Check numeric tolerance'));assert(document.querySelector('.fx-fail'));
+ await selectValue('select[aria-label="Evidence viewer role"]','public');assert(document.querySelector('.fx-restricted'));assert(!document.querySelector('input[aria-label="Candidate revenue answer"]'));assert(!document.querySelector('.fx-lens-evidence').textContent.includes('20,654.64'));
+ await selectValue('select[aria-label="Evidence viewer role"]','audit');assert(document.querySelector('input[aria-label="Candidate revenue answer"]'));
+ result.interactions.push('Lifelong evidence demo: version selection changes the reference, tolerance accepts/rejects inputs, blank input fails, restricted role hides the numeric reference');
+ await render('/meridian');const sceneTabs=[...document.querySelectorAll('.fx-screen-tabs [role=tab]')];assert.equal(sceneTabs.length,10);
+ for(const tab of sceneTabs){await click(tab);assert.equal(document.querySelector('#meridian-scene-panel').getAttribute('aria-labelledby'),tab.id);assert(document.querySelector('#meridian-scene-panel img').src.includes(tab.id.replace('scene-tab-','')+'-v20.png'));}
+ await act(async()=>document.querySelector('.fx-screen-tabs [aria-selected=true]').dispatchEvent(new KeyboardEvent('keydown',{key:'Home',bubbles:true})));assert.equal(document.querySelector('.fx-screen-tabs [aria-selected=true]').id,'scene-tab-finance');
+ result.interactions.push('All ten uploaded Meridian scenes switch with meaningful captions and full-image links; keyboard navigation selects the correct panel');
+ await render('/methodology');assert(!document.querySelector('.section-head .eyebrow'));
+ await render('/products');assert(!document.querySelector('.ax-product-table'));await click(document.querySelector('.fx-product-row h3 button'));assert(document.querySelector('dialog[open]'));
+ result.interactions.push('Removed decorative section labels; catalogue uses expandable editorial rows with working detail and procurement actions');
+
+ await act(async()=>client.unmount());dom.window.close();
+ console.log(JSON.stringify(result,null,2));writeFileSync('VALIDATION.json',JSON.stringify(result,null,2)+'\n');
+}finally{rmSync(temp,{recursive:true,force:true});}

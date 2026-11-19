@@ -1,0 +1,5 @@
+{
+  "name": "axisx-deployment-backend",
+  "private": true,
+  "type": "module"
+}

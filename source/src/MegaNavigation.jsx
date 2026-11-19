@@ -1,0 +1,30 @@
+import React,{useEffect,useRef,useState} from 'react';
+import {datasets,groups,groupText,productText,productHref} from './catalog/data';
+import {assetUrl} from './asset-path';
+import {SITE_PAGES,SITE_GROUPS} from './site-navigation';
+const sitemap=SITE_GROUPS.map(g=>({...g,links:g.paths.map(path=>{const p=SITE_PAGES[path];return [path,p.zh,p.en,p.zhDescription,p.enDescription]})}));
+const routeHref=(lang,p)=>p==='acquisition'?assetUrl('/acquisition/'):assetUrl('/'+lang+p);
+export function MobileIndex({lang}){return <div className="pn-mobile-groups">{sitemap.map(g=><section key={g.en}><h3>{g[lang]}</h3>{g.links.map(([p,z,e,zd,ed])=><a key={p} href={routeHref(lang,p)} title={lang==='zh'?zd:ed}>{lang==='zh'?z:e}<span aria-hidden="true">↗</span></a>)}</section>)}</div>}
+export function MegaNavigation({route}){
+ const zh=route.lang==='zh',[open,setOpen]=useState(null),[present,setPresent]=useState(null),[hover,setHover]=useState(null),[rail,setRail]=useState(null),root=useRef(null),trigger=useRef(null);
+ const items=[['products',zh?'数据产品':'Products'],['delivery',zh?'方法与交付':'Delivery'],['research',zh?'研究与专家':'Research'],['index',zh?'网站索引':'Explore AxisX']];
+ const path=p=>routeHref(route.lang,p);
+ const section=open||present;
+ const features={products:[zh?'从具体任务，找到数据。':'Start with the task.', '/products','evidence'],delivery:[zh?'让每一次交付，都有据可查。':'Every delivery. Traceable evidence.','/delivery','evidence'],research:[zh?'为下一代能力，构建研究材料。':'Research the next capability.','/edge','memory'],index:[zh?'探索 AxisX':'Explore AxisX','/contact','memory']};
+ const feature=features[section]||features.index;
+ useEffect(()=>{if(open){setPresent(open);return;}const timer=setTimeout(()=>setPresent(null),220);return()=>clearTimeout(timer)},[open]);
+ useEffect(()=>{const draw=()=>{const el=root.current?.querySelector(`[data-nav="${hover||open}"]`);if(!el){setRail(null);return;}const r=el.getBoundingClientRect();setRail({left:r.left+10,top:r.bottom-4,width:r.width-20});};draw();window.addEventListener('resize',draw);window.addEventListener('scroll',draw,{passive:true});return()=>{window.removeEventListener('resize',draw);window.removeEventListener('scroll',draw)}},[hover,open]);
+ useEffect(()=>{setOpen(null)},[route.path,route.lang,route.search]);
+ useEffect(()=>{if(!open)return;const outside=e=>{if(!root.current?.contains(e.target))setOpen(null)};const escape=e=>{if(e.key==='Escape'){setOpen(null);trigger.current?.focus()}};document.addEventListener('pointerdown',outside);document.addEventListener('keydown',escape);document.addEventListener('focusin',outside);return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape);document.removeEventListener('focusin',outside)}},[open]);
+ function toggle(e,id){trigger.current=e.currentTarget;setOpen(v=>v===id?null:id)}
+ return <nav className="desktop-nav pn-nav" ref={root} onPointerLeave={()=>setHover(null)} aria-label={zh?'主导航':'Primary navigation'}>
+  <span className="pn-optical-rail" aria-hidden="true" style={rail?{left:rail.left,top:rail.top,width:rail.width,opacity:1}:{opacity:0}}/>
+  {items.map(([id,label])=><button key={id} type="button" data-nav={id} onPointerEnter={()=>setHover(id)} onFocus={()=>setHover(id)} onBlur={()=>setHover(null)} aria-expanded={open===id} aria-controls="axisx-navigation-index" onClick={e=>toggle(e,id)} onKeyDown={e=>{if(e.key==='ArrowDown'){e.preventDefault();trigger.current=e.currentTarget;setOpen(id);requestAnimationFrame(()=>root.current?.querySelector('.pn-panel a')?.focus())}}}>{label}<svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg></button>)}
+  <a className="pn-sourcing" href={assetUrl('/acquisition/')}>{zh?'数据求购':'Data sourcing'} <span>↗</span></a>
+  {(open||present)&&<><div className={'pn-backdrop '+(!open?'is-leaving':'')} aria-hidden="true" onPointerDown={()=>setOpen(null)}/><div className={'pn-panel pn-optical-panel '+(!open?'is-leaving':'')} id="axisx-navigation-index" inert={!open} aria-hidden={!open}><div className="pn-panel-inner" key={section}>
+   <div className="pn-heading"><div><small>AXISX / {section==='products'?'PRODUCT INDEX':section==='research'?'RESEARCH & EXPERTISE':section==='delivery'?'PRODUCTION & DELIVERY':'SITE INDEX'}</small><h2>{feature[0]}</h2></div><a className="pn-feature" href={path(feature[1])} onClick={()=>setOpen(null)}><img src={assetUrl('/visuals/'+feature[2]+'-r23-720.webp')} alt="" width="240" height="135"/><span>{section==='products'?(zh?'浏览全部 24 个方向':'Browse all 24 directions'):section==='research'?(zh?'走进数据实验室':'Explore the data lab'):section==='delivery'?(zh?'查看交付流程':'Explore our process'):(zh?'与我们讨论项目':'Discuss a project')} <i aria-hidden="true">↗</i></span></a><button type="button" onClick={()=>{setOpen(null);trigger.current?.focus()}} aria-label={zh?'关闭导航索引':'Close navigation index'}>×</button></div>
+   <div className={'pn-columns '+(section==='products'?'pn-products':'')}>{section==='products'?groups.map((g,i)=><div key={g.id} style={{'--column-index':i}}><h3>{groupText(g,route.lang)}</h3>{datasets.filter(d=>d.group===g.id).map(d=>{const t=productText(d,route.lang);return <a href={productHref(route.lang,d.id)} key={d.id} onClick={()=>setOpen(null)}><strong>{t.name}</strong><span>{t.title}</span></a>})}</div>):sitemap.map((g,i)=><div key={g.en} style={{'--column-index':i}} className={(section==='delivery'&&i===1)||(section==='research'&&i===2)?'is-featured':''}><h3><span>0{i+1}</span>{zh?g.zh:g.en}</h3>{g.links.map(([p,z,e,zd,ed])=><a key={p} href={path(p)} aria-current={route.path===p?'page':undefined} onClick={()=>setOpen(null)}><span className="pn-link-copy"><strong>{zh?z:e}</strong><span className="pn-link-description">{zh?zd:ed}</span></span><i aria-hidden="true">↗</i></a>)}</div>)}</div>
+   <div className="pn-foot"><span>{zh?'任务定义 · 专家判断 · 验证证据':'TASKS · EXPERTISE · EVIDENCE'}</span><a href={path('/products')+'#interactive-samples'} onClick={()=>setOpen(null)}>{zh?'直接体验交互样例':'Try an interactive example'} ↗</a></div>
+  </div></div></>}
+ </nav>;
+}
