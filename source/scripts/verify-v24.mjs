@@ -1,3 +1,4 @@
+import {DATA_TOPICS} from '../src/data-topics.js';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import {mkdtempSync,readFileSync,writeFileSync,existsSync,rmSync} from 'node:fs';
@@ -16,9 +17,9 @@ import '../src/catalog/dataset-explorer.js';
 const {datasets,groups}=globalThis.AxisXCatalog;
 const {exampleFor,assetFor,renderAsset}=globalThis.AxisXExplorer;
 const root=process.cwd(),temp=mkdtempSync(join(root,'.verify-'));
-const routes=['/','/products','/services','/methodology','/delivery','/work','/meridian','/quality','/future','/architect','/lab','/trust','/about','/experts','/edge','/contact',...CASES.map(c=>'/work/'+c.slug)];
+const routes=[...DATA_TOPICS.map(t=>'/data/'+t.id),'/embodied/trajectories','/embodied/world-models','/embodied/simulation','/embodied/transfer','/embodied','/','/products','/services','/methodology','/delivery','/work','/meridian','/quality','/future','/architect','/lab','/trust','/about','/experts','/edge','/contact',...CASES.map(c=>'/work/'+c.slug)];
 const result={version:'24.0.0',datasets:datasets.length,cases:CASES.length,routes:0,examples:0,assets:0,interactions:[],browser_visual_qa:'This script checks DOM behavior. Browser layout is inspected separately.'};
-assert.equal(Object.keys(PRODUCT_GUIDES).length,24);assert.equal(DOMAINS.zh.length,12);assert.equal(DOMAINS.en.length,12);
+assert.equal(Object.keys(PRODUCT_GUIDES).length,29);assert.equal(DOMAINS.zh.length,12);assert.equal(DOMAINS.en.length,12);
 for(const d of datasets)for(const lang of ['zh','en']){
  const guide=guideFor(d.id,lang);for(const key of ['purpose','use','input','output','acceptance','example','difference'])assert(guide[key]?.length>12,d.id+' '+lang+' '+key);
  assert(PRODUCT_GUIDES[d.id].related.every(id=>datasets.some(x=>x.id===id)&&id!==d.id));
@@ -33,8 +34,8 @@ assert.deepEqual(linearFit([[0,1],[1,3],[2,5],[3,7]]),{a:2,b:1,residual:0});
 assert(Math.abs(eulerTrace(.2,5).at(-1)[1]-.32768)<1e-12);
 assert(Math.abs(responseDb(10)-(-20.043213737826427))<1e-10);
 assert.equal(shutdownModel({awaitCancellation:false,clearRegistry:true}).ordered,false);
-result.interactions.push('24 bilingual explanations and deterministic verification formulas, including damaged records and cyclic parents');
-assert.equal(datasets.length,24);assert.equal(new Set(datasets.map(d=>d.id)).size,24);assert.equal(CASES.length,10);
+result.interactions.push('29 bilingual explanations and deterministic verification formulas, including damaged records and cyclic parents');
+assert.equal(datasets.length,29);assert.equal(new Set(datasets.map(d=>d.id)).size,29);assert.equal(CASES.length,10);
 for(const group of groups)assert.equal(datasets.filter(d=>d.group===group.id).length,group.count);
 for(const d of datasets){assert(d.description&&d.tasks.length&&d.structure.length&&d.evaluation);const e=exampleFor(d.id);if(!e)continue;result.examples++;for(const a of [...e.inputs,...e.artifacts,e.reference]){assert(renderAsset(a).length>20);result.assets++;}for(const stage of e.stages)assert(assetFor(e,stage.asset),d.id+' missing stage asset '+stage.asset);}
 try{
@@ -59,6 +60,11 @@ try{
   if(path==='/')for(const [value] of STATS[lang])assert(html.includes(value));
   result.routes++;
  }
+ // Validate new frontier specifications without advertising illustrative examples as supplied data.
+ for(const id of ['rsi','embodied-trajectories','world-model','mechanical-sim','sim-to-real']){
+  const d=datasets.find(d=>d.id===id);assert.equal(d.capacity,null);assert.equal(d.supply,'custom');
+  const spec=globalThis.AxisXEngineering.specFor(d);assert(spec.proposed_fields.length>=6);assert(spec.proposed_delivery.validation.length>=2);
+ }
  // Language audit excludes supplied source artifacts and language-switch labels.
  const languageAudit=[];
  for(const path of routes){const markup=renderToStaticMarkup(React.createElement(SiteView,{route:{lang:'en',path,search:'',navigate(){}}}));const fragment=new JSDOM(markup).window.document;fragment.querySelectorAll('.ax-asset,.language-link,.eyebrow,.ax-kicker,.brand-type small').forEach(n=>n.remove());const walker=fragment.createTreeWalker(fragment.body,4);let node;const mixed=[];while((node=walker.nextNode()))if(/[\u3400-\u9fff]/.test(node.textContent))mixed.push(node.textContent.trim());if(mixed.length)languageAudit.push({path,text:mixed});}
@@ -71,9 +77,9 @@ try{
  const render=(path='/',search='',lang='zh')=>act(async()=>mount(path,search,lang));
  const click=async el=>{assert(el,'Missing clickable target');await act(async()=>{el.dispatchEvent(new MouseEvent('click',{bubbles:true}));});};
  const button=text=>[...document.querySelectorAll('button')].find(b=>b.textContent.includes(text));
- await render();assert.equal(document.querySelectorAll('[data-product-id]').length,24);
- for(const d of datasets){await click(document.querySelector('[data-product-id="'+d.id+'"] .ax-product-name'));assert(document.querySelector('dialog[open]'),'Detail did not open');assert(document.querySelector('.ax-detail-heading h2').textContent.includes(d.name));assert(document.querySelector('[data-guide="'+d.id+'"]'));assert(document.querySelector('.ax-product-explanation').textContent.includes(guideFor(d.id,'zh').acceptance));await click(document.querySelector('.ax-modal-toolbar button'));assert(!document.querySelector('dialog[open]'));}
- result.interactions.push('24 product detail open / close journeys');
+ await render();assert.equal(document.querySelectorAll('[data-product-id]').length,29);
+ for(const d of datasets.filter(d=>exampleFor(d.id))){await click(document.querySelector('[data-product-id="'+d.id+'"] .ax-product-name'));assert(document.querySelector('dialog[open]'),'Detail did not open');assert(document.querySelector('.ax-detail-heading h2').textContent.includes(d.name));assert(document.querySelector('[data-guide="'+d.id+'"]'));assert(document.querySelector('.ax-product-explanation').textContent.includes(guideFor(d.id,'zh').acceptance));await click(document.querySelector('.ax-modal-toolbar button'));assert(!document.querySelector('dialog[open]'));}
+ result.interactions.push('29 product detail open / close journeys');
  for(const lang of ['zh','en']){
   await render('/products','',lang);await click(document.querySelector('[data-product-id="deepswe"] .ax-product-name'));
   await click(document.querySelector('.ax-review-enter'));assert(document.querySelector('.rv-review'));
@@ -96,12 +102,22 @@ try{
  await click(document.querySelector('.header-actions .header-cta'));const input=document.querySelector('.ax-request-fields input');await act(async()=>{Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype,'value').set.call(input,'Custom model goal');input.dispatchEvent(new Event('input',{bubbles:true}));});
  assert.equal(document.querySelector('.ax-request-fields input').value,'Custom model goal');
  const mail=document.querySelector('.ax-request-actions a');assert(new URL(mail.href).searchParams.get('body').includes('SciCode'));assert(new URL(mail.href).searchParams.get('body').includes('Custom model goal'));assert.equal(new URL(mail.href).pathname,'kevin@ziwuxx.com');assert(!document.querySelector('.ax-request button[type="submit"]'));await click(document.querySelector('.ax-modal-toolbar button'));await click(document.querySelector('.header-actions .header-cta'));assert.equal(document.querySelector('.ax-request-fields input').value,'Custom model goal');await click(document.querySelector('.ax-modal-toolbar button'));result.interactions.push('Edited request persists across dialog close and is serialized into the email draft');
- await render('/products');assert.equal(document.querySelectorAll('.fx-product-row').length,24);await click([...document.querySelectorAll('.ax-group-tabs button')].find(b=>b.textContent.includes('行业定制')));assert.equal(document.querySelectorAll('.fx-product-row').length,2);await click(button('重置筛选'));assert.equal(document.querySelectorAll('.fx-product-row').length,24);result.interactions.push('Category filtering and reset');
+ await render('/products');assert.equal(document.querySelectorAll('.fx-product-row').length,29);await click([...document.querySelectorAll('.ax-group-tabs button')].find(b=>b.textContent.includes('行业定制')));assert.equal(document.querySelectorAll('.fx-product-row').length,2);await click(button('重置筛选'));assert.equal(document.querySelectorAll('.fx-product-row').length,29);result.interactions.push('Category filtering and reset');
  await render('/products','?dataset=scicode&view=trace&step=2');assert(document.querySelector('dialog[open]'));assert(document.querySelector('#ax-tab-trace[aria-selected=true]'));result.interactions.push('Shared product URL opens the specified trace view');
  await render('/quality');for(const q of globalThis.AxisXEngineering.qualityMethods){await click([...document.querySelectorAll('.ax-quality-tabs button')].find(b=>b.textContent.includes(q.name)));assert.equal(document.querySelector('.ax-quality-panel h3').textContent,q.headline);}result.interactions.push('All 6 quality dimensions reveal their acceptance evidence');
- await render('/delivery');for(let groupIndex=0;groupIndex<groups.length;groupIndex++){await click(document.querySelectorAll('.ax-package-section .ax-group-tabs button')[groupIndex]);for(let fileIndex=0;fileIndex<3;fileIndex++){await click(document.querySelectorAll('.ax-package-filelist button')[fileIndex]);assert(document.querySelector('.ax-package-section figcaption').textContent.includes(globalThis.AxisXEngineering.artifactsFor(groups[groupIndex].id)[fileIndex].name));assert(document.querySelector('.ax-package-section .ax-asset').textContent.length>100);}}result.interactions.push('4 delivery directions × 3 package files switch correctly');
+ await render('/delivery');for(let groupIndex=0;groupIndex<groups.length;groupIndex++){await click(document.querySelectorAll('.ax-package-section .ax-group-tabs button')[groupIndex]);for(let fileIndex=0;fileIndex<3;fileIndex++){await click(document.querySelectorAll('.ax-package-filelist button')[fileIndex]);assert(document.querySelector('.ax-package-section figcaption').textContent.includes(globalThis.AxisXEngineering.artifactsFor(groups[groupIndex].id)[fileIndex].name));assert(document.querySelector('.ax-package-section .ax-asset').textContent.length>100);}}result.interactions.push('5 delivery directions × 3 package files switch correctly');
  await render('/contact');await click(document.querySelector('.email-panel-body>.ax-primary'));await click([...document.querySelectorAll('.ax-request-products label')].find(x=>x.textContent==='DeepSWE').querySelector('input'));await click(document.querySelector('.ax-modal-toolbar button'));await click(document.querySelector('.email-panel-body>.ax-primary'));assert([...document.querySelectorAll('.ax-request-products label')].find(x=>x.textContent==='DeepSWE').querySelector('input').checked);await click(document.querySelector('.ax-modal-toolbar button'));result.interactions.push('Contact brief preserves product choices across closing and reopening');
  history.replaceState({},'','/');assert.equal(routeFromLocation().lang,'zh');history.replaceState({},'','/en/products');assert.equal(routeFromLocation().lang,'en');assert.equal(routeFromLocation().path,'/products');history.replaceState({},'','/zh/products');assert.equal(routeFromLocation().lang,'zh');result.interactions.push('Chinese default and bilingual route resolution');
+
+ // R27: new paths, stateful physics study and exclusive menu scopes.
+ for(const lang of ['zh','en']){
+  await render('/embodied','',lang);assert.equal(document.querySelectorAll('.eb-direction-grid>a').length,4);
+  await click(document.querySelectorAll('.eb-view-tabs button')[1]);assert(document.querySelector('.eb-view-depth'));
+  const slider=document.querySelector('#eb-mass');await act(async()=>{Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype,'value').set.call(slider,'2');slider.dispatchEvent(new Event('input',{bubbles:true}));slider.dispatchEvent(new Event('change',{bubbles:true}));});assert(document.querySelector('.eb-verdict.is-risk'));assert(document.querySelector('.eb-verdict').textContent.includes('19.62'));
+  for(const id of ['embodied','work','platform','delivery','edge','partners']){await click(document.querySelector('[data-nav="'+id+'"]'));const links=[...document.querySelectorAll('.pn-columns a')].map(a=>a.getAttribute('href'));assert(!links.some(h=>h.includes('/acquisition/')));if(id==='embodied')assert(links.every(h=>h.includes('/embodied')));if(id==='edge')assert(links.every(h=>h.includes('/edge')||h.includes('/future')));}
+  await render('/products','?group=embodied',lang);assert.equal(document.querySelectorAll('.fx-product-row').length,4);
+ }
+ result.interactions.push('R27: bilingual embodied page, four catalogue links, observation views, grip failure calculation, exclusive menu scopes and embodied URL filter');
 
  // V19: actual state changes in the new buyer-facing controls.
  const setValue=async(selector,value)=>{const el=document.querySelector(selector);assert(el,selector);await act(async()=>{const proto=el.tagName==='TEXTAREA'?dom.window.HTMLTextAreaElement.prototype:dom.window.HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(proto,'value').set.call(el,String(value));el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));});};
@@ -186,7 +202,7 @@ try{
  const heroFirst=document.querySelector('.ax-product-window img').src;await click(document.querySelectorAll('.ax-window-tabs button')[1]);assert.notEqual(document.querySelector('.ax-product-window img').src,heroFirst);
  assert(document.querySelector('.ax-rolling[aria-label="900+"]'));assert(!document.querySelector('.ax-digit.is-rolling'));assert(!document.querySelector('.ax-route-splash'));
  await render('/products','','en');
- for(const d of datasets){await click(document.querySelector('[data-product-id="'+d.id+'"] .ax-product-name'));await click(document.getElementById('ax-tab-sample'));assert(!/[\u3400-\u9fff]/.test(document.querySelector('.ax-question').textContent));await click(document.getElementById('ax-tab-trace'));assert(!/[\u3400-\u9fff]/.test(document.querySelector('.ax-trace-stage h3').textContent));assert(!/[\u3400-\u9fff]/.test(document.querySelector('.ax-trace-stage>p').textContent));await click(document.querySelector('.ax-modal-toolbar button'));}
+ for(const d of datasets.filter(d=>exampleFor(d.id))){await click(document.querySelector('[data-product-id="'+d.id+'"] .ax-product-name'));await click(document.getElementById('ax-tab-sample'));assert(!/[\u3400-\u9fff]/.test(document.querySelector('.ax-question').textContent));await click(document.getElementById('ax-tab-trace'));assert(!/[\u3400-\u9fff]/.test(document.querySelector('.ax-trace-stage h3').textContent));assert(!/[\u3400-\u9fff]/.test(document.querySelector('.ax-trace-stage>p').textContent));await click(document.querySelector('.ax-modal-toolbar button'));}
  result.interactions.push('V21: Chinese and English expert/evidence controls; Chinese search; 24 English sample instructions and trace copy; logo-free project experience; expanding portfolio; hero scene switching; reduced-motion fallbacks');
  // V22: the new research demo changes data rather than only selection styling.
  for(const lang of ['zh','en']){
@@ -201,7 +217,7 @@ try{
   await click(document.querySelector('.a2a-download'));const fixture=JSON.parse(await exported.text());assert.equal(fixture.scenario,'mismatch');assert.equal(fixture.suppliedVersion,'v2');assert.equal(fixture.validation,'accepted');assert.equal(fixture.trace.length,4);URL.createObjectURL=originalCreate;URL.revokeObjectURL=originalRevoke;dom.window.HTMLAnchorElement.prototype.click=originalClick;
  }
  result.interactions.push('V22: bilingual HI, DATA future page, reduced-motion pause/play controls, 3 A2A scenarios, trace stepping and reset, evidence mismatch/recovery, downloadable 4-event research fixture; English UI audit passes on all routes');
- await render('/');await click(document.querySelector('.pn-nav>button[data-nav="index"]'));assert(document.querySelector('.pn-panel a[href="/zh/future"]'));await click(document.querySelector('.pn-heading>button'));assert(!document.querySelector('.stats-caption'));assert(document.querySelector('.fx-entrance-visual img[src*="expert-network"]'));assert(document.querySelector('.dc-research-art img[src*="memory-r23"]'));for(const [v] of STATS.zh)assert(v.endsWith('+'));
+ await render('/');await click(document.querySelector('.pn-nav>button[data-nav="edge"]'));assert(document.querySelector('.pn-panel a[href="/zh/future"]'));await click(document.querySelector('.pn-heading>button'));assert(!document.querySelector('.stats-caption'));assert(document.querySelector('.fx-entrance-visual img[src*="expert-network"]'));assert(document.querySelector('.dc-research-art img[src*="memory-r23"]'));for(const [v] of STATS.zh)assert(v.endsWith('+'));
  for(const id of ['ale','terminal-3','terminal-science','chartography','scicode']){await click(document.getElementById('ax-show-'+id));assert.equal(document.querySelector('.mx-studio').dataset.studio,id);const first=document.querySelector('.mx-context strong').textContent;await click(document.querySelector('.mx-studio footer button'));assert(document.querySelector('.mx-state').textContent.includes('参考结果'));await click(document.querySelector('.mx-studio footer button'));assert(document.querySelector('[data-verifier="'+id+'"]'));await click(document.querySelector('.mx-studio footer button'));assert.equal(document.querySelector('.mx-context strong').textContent,first);}
  result.interactions.push('V23: 30 detailed bilingual expert examples, all client names removed on 52 routes, future in top navigation, four plus metrics, two home research images, all five Meridian workspaces navigate inputs/references/checks');
  // V24: explicit navigation, error recovery and linked research states.
@@ -227,18 +243,140 @@ try{
  motionReduced=false;
  const observed=[];dom.window.IntersectionObserver=globalThis.IntersectionObserver=class{constructor(callback){this.callback=callback;observed.push(this);}observe(target){this.target=target;}disconnect(){this.disconnected=true;}unobserve(){}};
  await render('/edge','','en');await act(async()=>{for(const o of observed)if(o.target)o.callback([{target:o.target,isIntersecting:true}]);});assert(document.querySelector('.ax-split-title.is-revealed'));assert(document.querySelector('.ax-digit.is-rolling'));
- await act(async()=>window.dispatchEvent(new Event('axisx:navigation')));assert(document.querySelector('.ax-route-pulse'));assert(!document.querySelector('.ax-route-splash'));
- result.interactions.push('V24: intersection-triggered digit wheels and split title; subsequent navigation uses a short progress pulse');
+ await act(async()=>window.dispatchEvent(new Event('axisx:navigation')));assert(document.querySelector('.ax-route-splash'));assert(!document.querySelector('.ax-route-pulse'));
+ result.interactions.push('V24: intersection-triggered digit wheels and split title; every navigation replays the short brand transition');
 
+ // Research protocols: actual content, keyboard state and schema must follow the selected direction.
+ for(const lang of ['zh','en']){
+  await render('/edge','',lang);
+  for(const [id,program] of [['rsi','rsi'],['world','world-model'],['physical','embodied-simulation']]){
+   await click(document.querySelector('#rp-tab-'+id));
+   assert.equal(document.querySelector('.rp-tabs [aria-selected=true]').id,'rp-tab-'+id);
+   await click(document.querySelector('.rp-protocol-head button'));
+   assert.equal(JSON.parse(document.querySelector('.rp-protocol pre').textContent).program,program);
+  }
+  await render('/embodied','',lang);
+  for(const id of ['observe','act','physics','evaluate']){await click(document.querySelector('#ep-tab-'+id));assert(document.querySelector('#ep-panel-'+id));assert.equal(document.querySelectorAll('.ep-fields dt').length,3);}
+ }
+ result.interactions.push('Bilingual frontier protocols: all three program schemas and four multimodal episode layers switch with correct content');
+ // R28: parameter changes must drive the visible experiment, in both languages.
+ for(const lang of ['zh','en']){
+  await render('/embodied/trajectories','',lang);
+  assert.equal(document.querySelectorAll('.pd-local-nav [aria-current=page]').length,1);
+  assert(document.querySelector('.pd-result.is-risk'));
+  await click(document.querySelector('.pd-calibrate'));
+  assert(!document.querySelector('.pd-result.is-risk'));
+  assert(document.querySelector('.pd-readouts').textContent.includes('0.0'));
+  await render('/embodied/world-models','',lang);
+  await setValue('#pd-speed',0);
+  assert(document.querySelector('.pd-readouts').textContent.includes('0.250'));
+  await render('/embodied/simulation','',lang);
+  const beamBefore=document.querySelector('.pd-readouts strong').textContent;
+  await setValue('#pd-load',160);
+  assert.notEqual(document.querySelector('.pd-readouts strong').textContent,beamBefore);
+  await render('/embodied/transfer','',lang);
+  assert.equal(document.querySelectorAll('.pd-matrix button').length,63);
+  await click(document.querySelector('.pd-matrix button'));
+  assert(document.querySelector('.pd-cell-record').textContent.includes('0.150'));
+  const transferBefore=document.querySelector('.pd-readouts').textContent;
+  await setValue('#pd-bonus',6);
+  assert.notEqual(document.querySelector('.pd-readouts').textContent,transferBefore);
+  await render('/edge','',lang);
+  await click(document.querySelector('.pd-final-test'));
+  assert.equal(document.querySelector('.pd-test-result strong').textContent,'46');
+  await setValue('#pd-rsi-budget',80);
+  assert(!document.querySelector('.pd-test-result'));
+  await click(document.querySelector('.pd-final-test'));
+  assert.equal(document.querySelector('.pd-test-result strong').textContent,'41');
+  await render('/','',lang);
+  assert.equal(document.querySelectorAll('.pd-benchmark-grid article').length,3);
+ }
+ result.interactions.push('R28: four bilingual physical studies, calibrated skew, action-dependent predictions, beam loads, 63-cell failure map, held-out RSI evaluation and three homepage benchmarks');
+ // R30: every catalogue direction has a live demo in both languages.
+ let demoBlob;const demoCreate=URL.createObjectURL,demoRevoke=URL.revokeObjectURL,demoClick=dom.window.HTMLAnchorElement.prototype.click;
+ URL.createObjectURL=blob=>{demoBlob=blob;return 'blob:catalog-demo-test'};URL.revokeObjectURL=()=>{};dom.window.HTMLAnchorElement.prototype.click=function(){assert(this.download.endsWith('-demo.json'))};
+ for(const lang of ['zh','en']){
+  for(const d of datasets){
+   await render('/products','?dataset='+d.id+'&view=demo',lang);
+   const lab=document.querySelector('[data-demo="'+d.id+'"]');assert(lab,d.id+' live demo');
+   assert(document.querySelector('#ax-tab-demo[aria-selected=true]'));
+   const original=document.querySelector('.cl-metrics').textContent;
+   await click(document.querySelector('.cl-control-footer button'));
+   await click(document.querySelector('.cl-presets button:last-child'));
+   assert(document.querySelector('.cl-metrics em'));
+   await click(document.querySelectorAll('.cl-views button')[1]);assert(document.querySelector('.cl-evidence article'));
+   await click(document.querySelectorAll('.cl-views button')[2]);
+   const edgeRecord=JSON.parse(document.querySelector('.cl-json').textContent);assert.equal(edgeRecord.dataset,d.id);assert.equal(edgeRecord.official_benchmark,false);
+   await click(document.querySelector('.cl-lab-foot button'));const downloaded=JSON.parse(await demoBlob.text());assert.deepEqual(downloaded.inputs,edgeRecord.inputs);assert(downloaded.reference);
+   await click(document.querySelector('.cl-presets button:first-child'));assert.equal(document.querySelector('.cl-metrics').textContent,original);assert(!document.querySelector('.cl-metrics em'));
+   const resetRecord=JSON.parse(document.querySelector('.cl-json').textContent);assert.notDeepEqual(resetRecord.inputs,edgeRecord.inputs);
+   await click(document.querySelectorAll('.cl-views button')[0]);assert(!document.querySelector('.cl-json'));
+   const control=document.querySelector('.cl-control input,.cl-control textarea,.cl-control select');
+   if(control.type==='checkbox')await click(control);
+   else if(control.tagName==='SELECT')await act(async()=>{control.value=[...control.options].find(o=>o.value!==control.value).value;control.dispatchEvent(new Event('change',{bubbles:true}));});
+   else await setValue('#'+control.id.replaceAll(':','\\:'),control.type==='range'?control.max:'TEST=2=3');
+   await click(document.querySelectorAll('.cl-views button')[2]);assert.notDeepEqual(JSON.parse(document.querySelector('.cl-json').textContent).inputs,resetRecord.inputs);
+   if(lang==='en')assert(!/[\u3400-\u9fff]/.test(document.querySelector('.cl-lab').textContent),'Untranslated demo '+d.id);
+   await click(document.querySelector('.ax-modal-toolbar button'));
+  }
+  await render('/products','',lang);assert.equal(document.querySelectorAll('.cl-product-demo').length,29);
+  const seen=[];for(const group of [...document.querySelectorAll('.cl-atlas-groups button')]){await click(group);for(const item of [...document.querySelectorAll('[data-demo-pick]')]){await click(item);seen.push(item.dataset.demoPick);await click(document.querySelector('.cl-launch'));assert(document.querySelector('[data-demo="'+item.dataset.demoPick+'"]'));await click(document.querySelector('.ax-modal-toolbar button'));}}
+  assert.equal(new Set(seen).size,29);
+ }
+ URL.createObjectURL=demoCreate;URL.revokeObjectURL=demoRevoke;dom.window.HTMLAnchorElement.prototype.click=demoClick;
+ for(const lang of ['zh','en'])for(const topic of DATA_TOPICS){
+  await render('/data/'+topic.id,'',lang);assert.equal(document.querySelectorAll('.dt-demo-tabs button').length,topic.products.length);
+  for(let i=0;i<3;i++){await click(document.querySelectorAll('.dt-insight-tabs button')[i]);assert.equal(document.querySelector('.dt-insight-detail h3').textContent,topic.insights[i][0][lang==='zh'?0:1]);await click(document.querySelectorAll('.dt-process button')[i]);assert.equal(document.querySelector('.dt-process-detail p').textContent,topic.pipeline[i][2][lang==='zh'?0:1]);}
+  for(let i=0;i<topic.products.length;i++){await click(document.querySelectorAll('.dt-demo-tabs button')[i]);assert(document.querySelector('[data-demo="'+topic.products[i]+'"]'));}
+  assert.equal(document.querySelectorAll('.dt-fields>div').length,4);
+  const selectedLabel=document.querySelector('.dt-demo-tabs button[aria-pressed=true]').textContent;await click(document.querySelector('.dt-frontier button'));assert(document.querySelector('.ax-request'));assert([...document.querySelectorAll('.ax-request-products input:checked')].some(el=>el.closest('label').textContent.includes(selectedLabel)));await click(document.querySelector('.ax-modal-toolbar button'));
+ }
+ result.interactions.push('R30: five bilingual topic routes, insight/process panels, all topic demo switches and contextual enquiry; all 29 bilingual demo URLs, 58 edge/reset/control paths, pinned comparisons, checks/record views, JSON export content, 29 catalogue launchers and all atlas category entries');
+ // R29: scenario presets, reference comparison, share-state roundtrip and brief handoff.
+ let copiedStudy='';Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{copiedStudy=text}}});
+ for(const lang of ['zh','en']){
+  for(const kind of ['trajectories','world-models','simulation','transfer']){
+   await render('/embodied/'+kind,'',lang);
+   const baseline=document.querySelector('.pd-readouts').textContent;
+   for(const preset of document.querySelectorAll('.ux-presets button')){await click(preset);assert.equal(preset.getAttribute('aria-pressed'),'true');}
+   assert.notEqual(document.querySelector('.pd-readouts').textContent,baseline);
+   await click(document.querySelectorAll('.ux-study-actions button')[1]);
+   assert.equal(document.querySelectorAll('.ux-comparison-grid>div').length,2);
+   await click(document.querySelector('.ux-compare-title button'));
+   assert([...document.querySelectorAll('.ux-comparison-grid em')].every(el=>el.textContent.includes('+0')));
+   await click(document.querySelectorAll('.ux-study-actions button')[2]);
+   assert(copiedStudy.includes('/'+lang+'/embodied/'+kind));assert(new URL(copiedStudy).searchParams.size>=2);
+   assert.equal(document.querySelector('.ux-share input').value,copiedStudy);
+   await click(document.querySelectorAll('.ux-study-actions button')[0]);
+   assert.equal(document.querySelector('.pd-readouts').textContent,baseline);
+   assert(!document.querySelector('.ux-comparison'));
+  }
+  await render('/embodied/simulation','',lang);
+  const values=['Assemble a test object','Synthetic scenes only','No collisions in held-out scenes'];
+  for(let i=0;i<3;i++)await setValue('.ux-brief form>label:nth-child('+(i+1)+') textarea',values[i]);
+  await click(document.querySelector('.ux-brief-next'));assert(document.querySelector('.ux-brief-review'));
+  let mail=new URL(document.querySelector('.ux-brief-buttons a').href);assert.equal(mail.pathname,'Kevin@ziwuxx.com');assert(mail.searchParams.get('body').includes(values[2]));assert(!mail.searchParams.get('body').includes('illustrative'));
+  await click(document.querySelector('.ux-attach input'));
+  mail=new URL(document.querySelector('.ux-brief-buttons a').href);assert(mail.searchParams.get('body').includes('illustrative'));assert(mail.searchParams.get('body').includes('simulation'));
+  await click(document.querySelector('.ux-brief-buttons button'));assert.equal(document.querySelector('.ux-brief textarea').value,values[0]);
+  await render('/','',lang);await click(document.querySelector('[data-nav=embodied]'));
+  await act(async()=>document.querySelector('.pn-columns a[href="/'+lang+'/embodied/simulation"]').focus());
+  assert(document.querySelector('.ux-nav-preview .ux-visual-simulation'));
+  assert(document.querySelector('.ux-nav-preview>a').href.endsWith('/'+lang+'/embodied/simulation'));
+ }
+ history.replaceState({},'','/zh/embodied/trajectories?p_offset=120&p_correction=20');
+ await render('/embodied/trajectories');assert.equal(document.querySelector('#pd-offset').value,'120');assert.equal(document.querySelector('#pd-correction').value,'20');
+ history.replaceState({},'','/zh');
+ result.interactions.push('R29: all 12 presets in both locales, pinned comparisons, share links, URL restoration, optional experiment attachment, editable email drafts and keyboard-driven navigation previews');
  // Shared directory and method controls.
  for(const lang of ['zh','en']){
   await render('/', '', lang);
   await click(document.querySelector('.pn-nav>button'));
-  assert.equal(document.querySelectorAll('.pn-products a').length,24);
+  assert.equal(document.querySelectorAll('.pn-products a').length,29);
   await act(async()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})));
   assert(!document.querySelector('.pn-panel:not([inert])'));
-  await click(document.querySelector('.pn-nav>button[data-nav="index"]'));
-  assert.equal(document.querySelectorAll('.pn-columns a').length,16);
+  await click(document.querySelector('.pn-nav>button[data-nav="edge"]'));
+  assert.equal(document.querySelectorAll('.pn-columns a').length,7);
   await act(async()=>document.body.dispatchEvent(new Event('pointerdown',{bubbles:true})));
   assert(!document.querySelector('.pn-panel:not([inert])'));
   assert.equal(document.querySelectorAll('.dc-selector button').length,3);
@@ -246,7 +384,9 @@ try{
   assert(document.querySelector('.dc-scenes article.is-active a').getAttribute('href').endsWith('/edge'));
   assert.equal(document.querySelector('.dc-pause'),null);
   await click(document.querySelector('.menu-button'));
-  assert.equal(document.querySelectorAll('.pn-mobile-groups a').length,16);
+  assert.equal(document.querySelectorAll('.pn-mobile-groups section>button').length,7);
+  await click(document.querySelectorAll('.pn-mobile-groups section>button')[1]);assert.equal(document.querySelectorAll('#mobile-embodied a').length,8);
+  await click(document.querySelectorAll('.pn-mobile-groups section>button')[5]);assert(!document.querySelector('#mobile-embodied'));assert.equal(document.querySelectorAll('#mobile-edge a').length,7);
   await click(document.querySelector('.menu-button'));
   for(const path of ['/products','/work','/delivery']){
    await render(path,'',lang);
@@ -256,7 +396,7 @@ try{
    assert.equal(document.querySelector('.pi-tabs button[aria-pressed=true]').textContent.slice(0,2),'03');
   }
  }
- result.interactions.push('Bilingual product directory (24), site/mobile directory (16), Escape/outside close and 3 method studies');
+ result.interactions.push('Bilingual product directory (29), focused lab menu and 7 mobile sections, Escape/outside close and 3 method studies');
  await render('/about');motionReduced=false;
  const nativeInterval=globalThis.setInterval,nativeClear=globalThis.clearInterval,oldObserver=globalThis.IntersectionObserver,timers=new Map();let timerId=0;
  globalThis.IntersectionObserver=class{constructor(cb){this.cb=cb}observe(target){this.cb([{target,isIntersecting:true,intersectionRatio:1}])}disconnect(){}unobserve(){}};

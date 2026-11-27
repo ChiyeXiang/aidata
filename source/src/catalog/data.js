@@ -6,7 +6,7 @@ import './dataset-explorer.js';
 export const { datasets, groups, filterDatasets, capacityLabel, buildBrief } = globalThis.AxisXCatalog;
 export const { profileFor, specFor, qualityMethods, artifactsFor } = globalThis.AxisXEngineering;
 export const { exampleFor, assetsFor, assetFor, renderAsset, exportExample, parseLink } = globalThis.AxisXExplorer;
-const en = {
+const en = {"rsi": ["RSI · Recursive self-improvement", "Recursive self-improvement", "Retain feedback, revisions, inherited changes and independent re-evaluation across improvement rounds."], "embodied-trajectories": ["Embodied multimodal trajectories", "Embodied multimodal trajectories", "Connect language goals, visual observations, robot states and actions in replayable episodes."], "world-model": ["World-model conditional sequences", "World-model conditional sequences", "Organize state, action and future observations into comparable, interpretable branches."], "mechanical-sim": ["Mechanical simulation & digital twins", "Mechanical simulation & digital twins", "Build simulation tasks around geometry, kinematics, contact, loads and explicit boundary conditions."], "sim-to-real": ["Sim-to-real & failure recovery", "Sim-to-real & failure recovery", "Cover perturbations, contact failures and recovery, including the boundaries beyond successful runs."],
   deepswe: ['DeepSWE','Repository-level engineering','Cross-file changes, complex state and compatibility in real codebases, checked against behavioral and regression tests.'],
   programbench: ['ProgramBench','Complete software reconstruction','Reconstruct runnable software from documentation and observable behavior, with hidden behavioral and differential checks.'],
   'swe-marathon': ['SWE-Marathon','Long-horizon software engineering','System rewrites, language migrations and complex software deliverables, supported by reference solutions, hidden tests and execution traces.'],
@@ -33,7 +33,7 @@ const en = {
   lifelong: ['Life Long','Longitudinal state & memory','Connected entity histories, events and changing states for long-term understanding, memory and iterative evaluation.'],
 };
 export const productText = (d, lang) => lang === 'zh' ? {name:d.name,title:d.title,brief:d.brief} : {name:en[d.id][0],title:en[d.id][1],brief:en[d.id][2]};
-export const groupText = (g,lang) => lang === 'zh' ? g.name : ({agent:'Software & agents',knowledge:'Knowledge & documents',science:'Science & reasoning',custom:'Custom & longitudinal'})[g.id];
+export const groupText = (g,lang) => lang === 'zh' ? g.name : ({agent:'Software & agents',knowledge:'Knowledge & documents',science:'Science & reasoning',custom:'Custom & longitudinal',embodied:'Embodied & world models'})[g.id];
 export const capacityText = (d,lang) => lang==='zh' ? capacityLabel(d) : d.capacity ? d.capacity.toLocaleString('en-US')+' tasks' : d.supply==='custom'?'Custom scope':'Confirm availability';
 export const CORE = ['ale','terminal-3','terminal-science','chartography','scicode'];
 export const byId = id => datasets.find(d=>d.id===id);

@@ -3,8 +3,8 @@ import {SITE_PAGES} from './site-navigation.js';
 export const SITE_EMAIL = "kevin@ziwuxx.com";
 
 export const STATS = {
- zh:[["24+","专业数据方向"],["10+","任务场景与交付方法"],["102+","高校与科研协作网络"],["6+","数据质量检查维度"]],
- en:[["24+","Specialist data directions"],["10+","Task scenarios & delivery methods"],["102+","University & research connections"],["6+","Quality review dimensions"]]
+ zh:[["29+","专业数据方向"],["10+","任务场景与交付方法"],["102+","高校与科研协作网络"],["6+","数据质量检查维度"]],
+ en:[["29+","Specialist data directions"],["10+","Task scenarios & delivery methods"],["102+","University & research connections"],["6+","Quality review dimensions"]]
 };
 export const NETWORK_PROOF = {
  zh:{asOf:"产品与交付覆盖",note:"",rules:[["专家资格","依据任务领域、专业经历与试作结果确定作者、复核者和裁决角色。"],["工程验证","把参考结果、运行环境和验证规则对应到具体任务与版本。"],["交付管理","按样例校准范围，以质检、返修和批次记录组织验收。"]]},

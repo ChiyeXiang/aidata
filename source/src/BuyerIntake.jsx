@@ -14,6 +14,7 @@ export function BuyerIntake({lang,brief,ready}){
     }catch{setError(zh?'暂未确认收件。可重试，也可使用下方邮件或下载清单。':'Receipt unconfirmed. Retry, email or download the brief below.')}
     finally{setBusy(false)}
   }
+  if(import.meta.env?.VITE_STATIC_EXPORT==='true')return <p className="sx-static-intake">{zh?'请使用下方邮件草稿、复制或下载功能，将需求发送至 Kevin@ziwuxx.com。':'Use the email draft, copy or download controls below to send your brief to Kevin@ziwuxx.com.'}</p>;
   if(saved && prev.current.payload===JSON.stringify({contact:contact.trim(),category:'采购与样例',summary:brief,consent:true}))return <div className="sx-buyer-sent" role="status"><b>{zh?'采购需求已收到':'Request received'}</b><p>{saved}</p></div>;
   return <form className="sx-buyer-send" onSubmit={send}><label>{zh?'业务邮箱':'Work email'}<input type="email" required maxLength="254" value={contact} placeholder="name@company.com" onChange={e=>setContact(e.target.value)}/></label>
     <label className="sx-consent"><input type="checkbox" required/>{zh?'同意 AxisX 就本次需求联系我。':'AxisX may contact me about this request.'}</label><button className="ax-primary" disabled={busy}>{busy?(zh?'提交中…':'Submitting…'):(zh?'提交采购需求':'Submit purchase request')}</button>{error&&<p role="alert">{error}</p>}</form>;

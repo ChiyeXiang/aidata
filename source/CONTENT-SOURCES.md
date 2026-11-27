@@ -77,3 +77,19 @@ Axis Edge Logo 使用已提供的 Axis Edge Research Lab logo lockup.png；专�
 ## V24 UI and media provenance
 
 No media was regenerated in V24. All supplied Meridian screens, 20 localized workflow walkthroughs, 2 reels and 10 background clips are preserved. The homepage HTML interactions and three-stage delivery structure are explanatory examples, not live project telemetry. The map filters the synthetic capability profiles; it does not assert per-region headcounts. Lifelong shows two illustrative source-version snapshots with values already present in the supplied EP001 material. A2A animates the existing local research fixtures.
+
+## Unified navigation and frontier protocols · R27
+
+- Flex-RSI: https://flex-rsi.github.io/ — budget declaration, traceable iterations and final held-out evaluation inform the RSI protocol. No external benchmark results are presented as AxisX results.
+- NVIDIA Cosmos: https://research.nvidia.com/publication/2025-01_cosmos-world-foundation-model-platform-physical-ai — world-model research context. AxisX branch schema and acceptance checklist are proposed project specifications.
+- Isaac Lab: https://isaac-sim.github.io/IsaacLab/ — simulation and domain randomization context; mechanical parameters, solver versions and reproducibility are explicit scoping fields.
+- Open X-Embodiment: https://robotics-transformer-x.github.io/ — cross-embodiment data context. The episode inspector explicitly distinguishes schema normalization from physical action alignment.
+- Research templates are labelled proposals. Placeholder values are not collected records or performance claims; final thresholds and scope require pilot calibration.
+
+## R28 · Focused embodied intelligence references
+
+- RoboTwin 2.0: https://robotwin-platform.github.io/ — official project; bimanual manipulation and domain randomization. https://robotwin-platform.github.io/doc/tasks/handover_block.html — concrete handoff task.
+- BEHAVIOR-1K: https://behavior.stanford.edu/ — official project; long-horizon household activities and formal goal conditions.
+- FurnitureBench: https://clvrai.github.io/furniture-bench/ and https://clvrai.github.io/furniture-bench/docs/index.html — official project/docs; reproducible real-world assembly and accompanying simulator.
+- These are public task-design references, not affiliation claims or inventories of datasets offered for resale. AxisX perspectives are editorial inferences about useful data structure, not published benchmark findings.
+- New browser demos are explicit analytical illustrations: timestamp skew, Euler-step 1D friction/reflection, Euler–Bernoulli cantilever, symmetric quasi-static grip conditions. RSI study uses fictional scores to explain validation selection vs held-out testing. No demo is presented as measured robot/model performance or a production physics solver.

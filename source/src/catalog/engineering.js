@@ -3,12 +3,14 @@
 (function(root){
   'use strict';
   const base={
+    embodied:{workload:'多模态具身任务',environment:'版本化仿真 / 机器人环境',signal:'同步观测、动作、状态与任务结果',format:'Episode + 视频 / 深度 / 状态 + Manifest',verification:['时钟与坐标系检查','回放与任务约束'],metrics:['任务成功与失败类型','同步误差','接触与运动约束'],split:'按场景、物体、机器人构型与域分组隔离'},
     agent:{workload:'多步执行任务',environment:'固定版本工程 / 隔离执行环境',signal:'参考解、产物与执行轨迹',format:'任务包 + 元数据',verification:['行为断言','保护性回归'],metrics:['任务完成情况','回归检查结果','执行成本与失败类型'],split:'训练 / 评测实体与任务变体应讨论隔离'},
     knowledge:{workload:'专业资料与成果任务',environment:'多文档 / 专业工作材料',signal:'参考证据、产物与评分判据',format:'JSONL + 参考材料 + Rubric',verification:['证据核查','细粒度 Rubric'],metrics:['判据满足情况','证据覆盖情况','工作产物有效性'],split:'来源文档、项目背景和实体应讨论分组隔离'},
     science:{workload:'专家级问题求解',environment:'学科设定 / 文本、图表或计算输入',signal:'专家答案、推导与可核验结论',format:'JSONL + 答案 / 核验材料',verification:['专家判据','数值 / 符号核验'],metrics:['答案正确性','指定容差内的结果','专业假设满足情况'],split:'题目来源、问题模板与参数变体应讨论隔离'},
     custom:{workload:'业务规则与连续状态任务',environment:'领域材料 / 脱敏实体与事件',signal:'领域标签、状态与关联证据',format:'结构化记录 + 项目规范',verification:['实体与字段一致性','领域专家校验'],metrics:['字段完整情况','时序与实体一致性','领域约束满足情况'],split:'关联实体与时间边界应讨论隔离'}
   };
   const overrides={
+    rsi:{workload:'继承改动的多轮自我改进',environment:'固定预算 / 隔离执行环境 / 受保护评测集',verification:['接受版本与谱系检查','同预算基线与独立评测','回归、回滚和反馈泄漏检查'],fields:[['run_id','string','任务、运行与预算标识'],['baseline','object','初始 Agent 与基线结果'],['lineage','array','父版本、接受的改动与继承关系'],['iterations','array','每轮假设、补丁、轨迹和失败'],['feedback','array','可见反馈与产生来源'],['held_out_evaluation','object','不参与改进的测试协议与结果'],['cost','object','时间、token 与计算预算记录']]},
     deepswe:{workload:'仓库级代码修改',environment:'固定版本代码库 / 多语言工程',verification:['行为验证','兼容性回归']},
     programbench:{workload:'黑盒软件重建',environment:'目标可执行程序 / 差分测试环境',verification:['隐藏行为测试','输入输出差分']},
     'swe-marathon':{workload:'长程重写与移植',environment:'起始工程 / 长链路任务包',verification:['Oracle / NOP 检查','完整回归']},
@@ -35,12 +37,13 @@
     lifelong:{workload:'长周期实体与事件理解',environment:'脱敏实体 / 连续事件与关联材料',verification:['实体与时间一致性','事件关联与更新完整性']}
   };
   const fields={
+    embodied:[['episode_id','string','任务片段与来源标识'],['observations','array','同步多视角视觉与传感器观测'],['states','array','关节、位姿及世界状态'],['actions','array','坐标系、单位和控制频率明确的动作'],['environment','object','场景、物理参数、标定与版本'],['outcomes','object','成功条件、失败与验证记录']],
     agent:[['task_id','string','稳定任务标识与版本关联'],['instruction','string','目标、约束与期望工作产物'],['environment','object','起始状态、工具与执行条件'],['reference','object','参考解或受保护的参考产物'],['verification','object','测试入口、判据与结果结构'],['trajectory','array','可选的执行步骤与工具记录']],
     knowledge:[['task_id','string','任务与项目背景标识'],['inputs','array','文档、页面与参考材料'],['question','string','专业工作要求与明确约束'],['evidence','array','可回溯的页面、片段或材料定位'],['reference','object','参考答案或目标工作产物'],['rubric','array','逐项成果与证据评分判据']],
     science:[['task_id','string','问题及题目版本标识'],['problem','object','领域设定、问题和专业假设'],['inputs','array','可选图表、参数或计算材料'],['reference','object','专家答案或参考计算结果'],['verification','object','核验入口、误差或语义判据'],['domain_tags','array','学科、子方向与难度标签']],
     custom:[['record_id','string','记录及关联实体标识'],['context','object','业务规则与专业背景'],['inputs','array','脱敏材料与关联记录'],['target','object','目标标签、状态或答案'],['lineage','object','来源、授权与版本关联'],['validation','object','字段、领域或时序检查规则']]
   };
-  function profileFor(d){return{...base[d.group],...overrides[d.id],difficulty:d.group==='custom'?'按业务目标与试样校准':'按目标模型与代表样例实测校准',fields:fields[d.group]};}
+  function profileFor(d){return{...base[d.group],...overrides[d.id],difficulty:d.group==='custom'?'按业务目标与试样校准':'按目标模型与代表样例实测校准',fields:overrides[d.id]?.fields||fields[d.group]};}
   function specFor(d){
     const p=profileFor(d);
     return{
@@ -66,6 +69,7 @@
   function artifactsFor(group){
     const common={document_type:'illustrative_package_manifest',status:'design_example',dataset_version:null,actual_capacity:null,origin_and_license:'项目确认',train_eval_split:'按来源、实体或任务变体约定',acceptance_thresholds:'样例校准后约定'};
     const variants={
+      embodied:{task:{episode_id:'DEMO-ROBOT-001',instruction:'抓取并放置指定物体',environment:{source:'simulation',seed:42,physics_version:'project_confirmed'},streams:['rgb','depth','joint_state','action'],success:'object_inside_target'},rubric:{type:'episode_validation',checks:['timestamp_alignment','coordinate_frames','contact_constraints','held_out_scene_split']},layout:['episodes/','calibration/','scene_assets/','environment.json','verification.json','manifest.json']},
       agent:{task:{task_id:'DEMO-AGENT-001',instruction:'修复路由优先级，保留既有接口兼容性',inputs:['固定版本起始工程','行为规格'],environment:{type:'isolated_terminal',runtime:'项目确认'},expected_artifact:['可构建源码','执行记录']},rubric:{type:'programmatic_verifier',checks:[{id:'behavior',criterion:'路由匹配满足规格'},{id:'regression',criterion:'既有接口通过保护性回归'},{id:'negative_control',criterion:'未实现目标的产物不应通过'}],reward_contract:'与客户确认；此处未执行测试'},layout:['instruction.md','task.toml','environment/Dockerfile','solution/solve.sh','tests/test.sh','manifest.json']},
       knowledge:{task:{task_id:'DEMO-DOC-001',question:'核对跨文档的口径变化，并定位结论依据',inputs:['经营分析摘要（示意）','口径与附注（示意）'],expected_artifact:{answer:'结论与口径说明',evidence:['文档标识','页面 / 片段位置']}},rubric:{type:'evidence_and_artifact_rubric',criteria:[{id:'evidence',criterion:'引用的位置能够支持结论'},{id:'consistency',criterion:'区分不同文件的定义与口径'},{id:'artifact',criterion:'满足明确的产物要求'}],weights:'项目确认'},layout:['tasks.jsonl','documents/','references/','rubrics/','manifest.json']},
       science:{task:{task_id:'DEMO-SCIENCE-001',problem:'读取专业图表，并依据领域规则推断目标参数',inputs:['图表（示意）','领域假设','边界条件'],expected_artifact:['目标读数','专业推理','最终结果']},rubric:{type:'numeric_and_domain_verification',criteria:['读数对应正确曲线与区域','领域假设与计算规则一致','结果位于约定容差范围'],absolute_tolerance:null,relative_tolerance:null},layout:['problems.jsonl','figures/','references/','verifiers/','manifest.json']},

@@ -1,3 +1,7 @@
+import {DataTopicPage,DataTopicIndex} from './DataTopics';
+import {DATA_TOPICS} from './data-topics';
+import {PhysicalDirectionPage,BenchmarkFrontier} from './PhysicalExperience';
+import {PHYSICAL_DIRECTIONS} from './physical-content';
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
@@ -28,6 +32,8 @@ import "./refinement.css";
 import "./cinematic.css";
 import "./editorial-r24.css";
 import "./refinement-r25.css";
+import "./atelier-r26.css";
+import {EvidenceStudio} from "./EvidenceStudio";
 import {SourceAtlas,ChapterNavigation} from "./SourceAtlas";
 import {DataCinema} from "./DataCinema";
 import {ArchiveJourney} from "./ArchiveJourney";
@@ -48,7 +54,17 @@ const ARCHITECT_API_URL = import.meta.env.VITE_ARCHITECT_API_URL || "";
 const asset = assetUrl;
 const PUBLIC_SITE_URL = (import.meta.env.VITE_PUBLIC_SITE_URL || "https://www.ziwuxx.com/ai/data").replace(/\/$/, "");
 
+import {EmbodiedPage,EmbodiedEntrance} from './Embodied';
+import './frontier-r27.css';
+import './unified-header.css';
+import './design-r27.css';
+import {SharedHeader} from './SharedHeader';
 import {SITE_PAGES} from './site-navigation';
+import './physical-r28.css';
+import './experience-r29.css';
+import './catalog-lab.css';
+import './data-topics.css';
+import './research-r31.css';
 
 const META_COPY = {
   en: {
@@ -66,7 +82,7 @@ const META_COPY = {
     "/trust": ["Security & Trust · AxisX", "Current public-site mechanisms and project controls described without unverified certifications or client claims."],
     "/about": ["Company & Expert Network · AxisX", "How AxisX organizes specialist knowledge, university reach, verification engineering and managed delivery."],
     "/experts": ["Global Expert Network · AxisX", "900+ experts across an international network, ten core domains and four delivery roles."],
-    "/edge": ["Axis Edge Data Lab · AxisX", "Original task data, longitudinal memory and agent-to-agent collaboration research."],
+    "/edge": ["AxisEdge Future Data Lab · AxisX", "Original task data, longitudinal memory and agent-to-agent collaboration research."],
     "/contact": ["Collaborate with AxisX", "Start with a model capability boundary, shareable sample, runtime and acceptance logic, then define a verifiable pilot by email."],
   },
   zh: {
@@ -84,7 +100,7 @@ const META_COPY = {
     "/trust": ["安全与信任 · 子午象限 AxisX", "只说明公开站点现有机制与可写入项目的运营控制，不虚构认证或客户关系。"],
     "/about": ["公司与专家网络 · 子午象限 AxisX", "说明子午象限如何组织垂类专家、高校触达、验证工程与托管式交付。"],
     "/experts": ["全球专家网络 · AxisX", "900+ 国际专家网络、10 个核心领域和 4 类交付角色。"],
-    "/edge": ["Axis Edge 数据实验室 · AxisX", "前沿数据自研、长期记忆与 A2A 智能体协作研究样例。"],
+    "/edge": ["AxisEdge 未来数据实验室 · AxisX", "前沿数据自研、长期记忆与 A2A 智能体协作研究样例。"],
     "/contact": ["合作联系 · 子午象限 AxisX", "从模型能力边界、可分享样本、运行环境与验收逻辑出发，通过邮件共同定义可验证试点。"],
   },
 };
@@ -141,7 +157,8 @@ function useRoute() {
   useEffect(() => {
     const update = () => { navigationSequence.current++; transition.current?.skipTransition(); window.dispatchEvent(new Event('axisx:navigation')); setRoute(routeFromLocation()); };
     window.addEventListener("popstate", update);
-    return () => window.removeEventListener("popstate", update);
+    const anchor=requestAnimationFrame(()=>{const hash=window.location.hash.slice(1);if(hash){try{document.getElementById(decodeURIComponent(hash))?.scrollIntoView({block:"start",behavior:"instant"});}catch{}}});
+    return () => {cancelAnimationFrame(anchor);window.removeEventListener("popstate", update);};
   }, []);
   const navigate = (path, lang = route.lang, options = {}) => {
     const href = hrefFor(path, lang);
@@ -176,6 +193,7 @@ function useMotionSystem(routeKey) {
     const root = document.documentElement;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const revealSelector = [
+      ".rp-section-heading", ".rp-notebook", ".rp-commitments article", ".ep-shell", ".eb-section-heading", ".eb-direction-grid>a",
       ".page-hero-copy", ".page-hero-image", ".section-head", ".stat", ".service-card",
       ".case-card", ".process-strip > li", ".talent-intro", ".talent-row",
       ".future-preview-copy", ".future-preview-action", ".platform-copy", ".platform-visual",
@@ -270,44 +288,7 @@ function Mark({ light = true }) {
   return <img className="brand-mark" src={asset(light ? "/brand/mark-on-dark.png" : "/brand/mark.png")} alt="" />;
 }
 
-function Header({ route }) {
-  const { lang, path, navigate } = route;
-  const t = COPY[lang];
-  const [open, setOpen] = useState(false);
-  useEffect(() => setOpen(false), [path, lang]);
-  useEffect(() => { if (!open) return; const handler = e => { if (e.key === "Escape") setOpen(false); }; window.addEventListener("keydown", handler); return () => window.removeEventListener("keydown", handler); }, [open]);
-  const languagePath = `${path}${route.search || ""}`;
-  return (
-    <header className="site-header">
-      <div className="header-inner">
-        <Link to="/" lang={lang} navigate={navigate} className="brand-lockup" ariaLabel={lang === "zh" ? "子午象限首页" : "AxisX home"}>
-          <Mark light={false} />
-          <span className="brand-type">
-            <strong>Axis<span>X</span></strong>
-            <small>{lang === "zh" ? "子午象限 · 数据与评测" : "DATA & EVALUATION"}</small>
-          </span>
-        </Link>
-        <MegaNavigation route={route}/>
-        <div className="header-actions"><SiteSearch lang={lang}/>
-          <Link to={languagePath} lang={lang === "zh" ? "en" : "zh"} navigate={navigate} className="language-link">
-            {t.language}
-          </Link>
-          <BuyerButton className="header-cta">{lang === "zh" ? "采购与样例" : "Request samples"}</BuyerButton>
-          <button className="menu-button" type="button" aria-controls="axisx-mobile-nav" aria-expanded={open} aria-label={lang==="zh"?(open?"关闭菜单":"打开菜单"):(open?"Close menu":"Open menu")} onClick={() => setOpen(!open)}>
-            <span /><span />
-          </button>
-        </div>
-      </div>
-      {open && (
-        <div className="mobile-nav" id="axisx-mobile-nav">
-          <MobileIndex lang={lang}/>
-          <Link to={languagePath} lang={lang === "zh" ? "en" : "zh"} navigate={navigate}>{t.language}</Link>
-          <Link to="/contact" lang={lang} navigate={navigate} className="mobile-contact">{t.contact}</Link>
-        </div>
-      )}
-    </header>
-  );
-}
+function Header({route}) {return <SharedHeader route={route} buyer={<BuyerButton className="header-cta">{route.lang==='zh'?'采购与样例':'Request samples'}</BuyerButton>}/>;}
 
 function Footer({ route }) {
   const { lang, navigate } = route;
@@ -320,10 +301,10 @@ function Footer({ route }) {
           <p>{lang === "zh" ? "面向模型训练与评测，提供专业任务数据、Agent 轨迹与可验证交付。" : "Expert task data, agent trajectories and verifiable delivery for model training and evaluation."}</p>
         </div>
         <nav className="sx-footer-map" aria-label={lang==='zh'?'全站目录':'Site directory'}>{[
-          ['产品与项目','Products & projects',['/products','/work','/architect','/meridian']],
+          ['产品与项目','Products & projects',['/products','/embodied','/work','/architect','/meridian']],
           ['制造与核验','Production & review',['/delivery','/methodology','/quality','/trust']],
           ['团队与研究','People & research',['/experts','/edge','/future','/about']]
-        ].map(([z,e,paths])=><div key={e}><small>{lang==='zh'?z:e}</small>{paths.map(to=><Link key={to} to={to} lang={lang} navigate={navigate}>{[...t.nav,...t.secondaryNav].find(x=>x[1]===to)?.[0]}</Link>)}</div>)}</nav>
+        ].map(([z,e,paths])=><div key={e}><small>{lang==='zh'?z:e}</small>{paths.map(to=><Link key={to} to={to} lang={lang} navigate={navigate}>{SITE_PAGES[to]?.[lang]||[...t.nav,...t.secondaryNav].find(x=>x[1]===to)?.[0]}</Link>)}</div>)}</nav>
         <div className="footer-contact"><a href={asset("/acquisition/")}>{lang==="zh"?"数据评估与求购":"Data assessment & sourcing (Chinese)"} ↗</a>
           <small>{lang === "zh" ? "商务合作" : "Global business"}</small>
           <a href={`mailto:${SITE_EMAIL}`}>{SITE_EMAIL}</a>
@@ -484,7 +465,7 @@ function CaseCard({ item, lang, navigate, featured = false, compact = false, ind
   const metrics = item.metrics?.[lang] || item.metrics;
   return (
     <Link to={`/work/${item.slug}`} lang={lang} navigate={navigate} className={`case-card ${item.tone} ${featured ? "featured" : ""} ${compact ? "compact" : ""}`}>
-      <div className="case-image-wrap">
+      <div className="case-image-wrap"><span className="case-inspect">{lang==='zh'?'打开任务档案':'OPEN CASE FILE'}<Icon name="arrow" size={16}/></span>
         <ProgressiveImage src={workbenchForCase(item.slug)} alt={lang === "zh" ? `${copy.title} · 工作台设计示意` : `${copy.title} · workbench concept`} />
         <span className="case-tag">{copy.tag}</span>
         <span className="case-sequence">CASE / {String(index + 1).padStart(2, "0")}</span>
@@ -703,12 +684,13 @@ function HomePage({ route }) {
   return <><main className="home-v18">
     <ProductHero route={route} />
     <ChapterNavigation lang={lang}/>
-    <ProductIndex route={route} />
+    <ProductIndex route={route} /><DataTopicIndex lang={lang}/>
     <SourceAtlas lang={lang} navigate={navigate}/>
     <ArchiveJourney route={route} />
     <DataCinema lang={lang}/>
     <SampleShowcase route={route} />
-    <ResearchEntrances route={route} />
+    <EmbodiedEntrance route={route}/><BenchmarkFrontier lang={lang}/><ResearchEntrances route={route} />
+    <a className="ev-home-entry ax-container" href={assetUrl("/"+lang+"/work#evidence-studio")}><span>EVIDENCE ENGINE / {zh?"交互核验":"INTERACTIVE CHECKS"}</span><strong>{zh?"改一个输入，看看交付还能否通过核验。":"Change one input. See if the delivery still passes."}</strong><Icon name="arrow"/></a>
     <section className="ax-company-intro ax-container"><div><p className="ax-kicker">EXPERTISE, ENGINEERED INTO DATA</p><h2>{zh ? "谁来出题，谁来判定答案？" : "Who writes the task, and who checks the answer?"}</h2></div><div><p>{zh ? "领域专家定义问题与参考成果，数据工程团队整理材料、记录运行条件。独立复核时，把每项判断对应到原文、测试结果或验收规则。" : "Domain experts define the task and reference work. Data engineers organize the inputs and record execution conditions. Independent reviewers trace each judgment to a source passage, test result or acceptance rule."}</p><Link to="/about" lang={lang} navigate={navigate}>{zh ? "了解 AxisX" : "About AxisX"} <Icon name="arrow"/></Link></div></section>
     <section className="ax-home-stats ax-container"><Stats lang={lang}/></section>
     <section className="ink-section cases-section ax-home-cases"><SectionHead index="02" eyebrow={zh ? "项目方法与案例" : "PROGRAM METHODS"} title={zh ? "一个可交付的案例，长什么样？" : "What does a deliverable look like?"} lead={zh ? "从任务定义到验证证据，查看不同领域的交付方法与结构。" : "Inspect delivery structures and methods across specialist domains, from task design to verification evidence."} inverse/><div className="featured-cases">{[CASES[3],CASES[7],CASES[0]].map((item,index)=><CaseCard key={item.slug} item={item} lang={lang} navigate={navigate} index={index} compact/>)}</div><div className="section-action"><ButtonLink to="/work" lang={lang} navigate={navigate} tone="light">{zh ? "查看全部 10 个案例" : "Explore all 10 case studies"}</ButtonLink></div></section>
@@ -877,11 +859,12 @@ function WorkPage({ route }) {
   return (
     <main>
       <PageHero instrument="work" lang={lang} eyebrow={zh ? "代表案例 / WORK" : "REPRESENTATIVE WORK"} title={zh ? "从高难度问题到可复核的模型证据" : "From hard questions to reviewable model evidence"} lead={zh ? "以下案例覆盖 STEM、金融、法律、医学、Agent、机器学习、软件工程、地学与教育。从任务目标、执行过程到参考产物与验收方法，查看完整交付结构。" : "Cases span STEM, finance, legal, medical, agents, machine learning, software engineering, geoscience and education. Explore task goals, working methods, reference artifacts and acceptance evidence across specialist domains."} video={zh ? "/meridian/backgrounds/work-zh.mp4" : "/meridian/backgrounds/work-en.mp4"} poster={zh ? "/meridian/v23/swe-zh.jpg" : "/meridian/v23/swe-en.jpg"} />
+      <EvidenceStudio lang={lang}/>
       <BlindReview lang={lang}/>
-      <section className="paper-section work-grid-section"><p className="ax-work-grid-caption">{zh ? "工作台为对应领域的界面设计示意；进入案例可查看交付方法与原有流程视频。" : "Workbench visuals are domain-specific UI concepts. Open each case for delivery methods and original workflow films."}</p>
+      <section className="paper-section work-grid-section" id="case-library"><header className="case-library-heading"><span>CASE FILES / 01—10</span><h2>{zh?"看任务，也看交付依据。":"The task. And the evidence behind it."}</h2><a href="#evidence-studio">{zh?"体验交互核验":"Try interactive checks"} ↗</a></header><p className="ax-work-grid-caption">{zh ? "工作台为对应领域的界面设计示意；进入案例可查看交付方法与原有流程视频。" : "Workbench visuals are domain-specific UI concepts. Open each case for delivery methods and original workflow films."}</p>
         <div className="sx-case-filters"><div className="sx-chips"><button aria-pressed={group===-1} onClick={()=>setGroup(-1)}>{zh?'全部案例':'All cases'}</button>{caseGroups.map((g,i)=><button key={g.en} aria-pressed={group===i} onClick={()=>setGroup(i)}>{g[lang]}</button>)}</div><small role="status">{visible.length} / {CASES.length}</small></div>
         <div className="work-grid">
-          {visible.map((item, i) => <CaseCard key={item.slug} item={item} lang={lang} navigate={navigate} featured={i === 3 || i === 7} index={i} />)}
+          {visible.map((item, i) => <CaseCard key={item.slug} item={item} lang={lang} navigate={navigate} featured={i === 3 || i === 7} index={CASES.indexOf(item)} />)}
         </div>
         <p className="legal-note">{zh ? "案例采用代表性脱敏交付结构：客户身份、输入内容及部分规模指标已移除或区间化，仅用于说明项目方法与既有交付经验，不构成对未来结果的承诺。" : "Cases use representative sanitized delivery structures. Client identities, source content and selected volumes have been removed or banded to explain operating methods and prior delivery experience; results are not guarantees of future performance."}</p>
       </section>
@@ -1063,7 +1046,7 @@ function AboutPage({ route }) {
     <main>
       <PageHero eyebrow={zh ? "公司 / COMPANY" : "COMPANY"} title={zh ? "把专业知识，转化为模型能力。" : "Turn specialist knowledge into model capability."} lead={zh ? "AxisX 子午象限为模型团队提供专业任务数据、Agent 轨迹与可执行评测。围绕软件工程、知识工作、科学推理和行业定制，连接领域专家与验证工程，交付任务、参考产物及可核验依据。" : "AxisX provides specialist task data, agent trajectories and executable evaluation for model teams. Across software, knowledge work, scientific reasoning and custom programs, domain expertise meets verification engineering."} video={zh ? "/meridian/backgrounds/services-zh.mp4" : "/meridian/backgrounds/services-en.mp4"} poster={zh ? "/meridian/v23/finance-zh.jpg" : "/meridian/v23/finance-en.jpg"} />
       <section className="paper-section page-section"><Stats lang={lang} /></section>
-      <ResearchEntrances route={route} />
+      <EmbodiedEntrance route={route}/><ResearchEntrances route={route} />
       <section className="dual-brand-section">
         <div className="dual-brand dark"><span>AXISX</span><h2>{zh ? "数据产品与任务工程" : "Data products & task engineering"}</h2><p>{zh ? "从能力定义、任务与环境构建，到参考产物、验证器和批次证据，形成可评估、可验收的数据交付。" : "Define capabilities, construct tasks and environments, and deliver reference artifacts, verifiers and batch evidence."}</p></div>
         <div className="dual-brand light"><span>{zh ? "子午象限" : "AXISX CHINA"}</span><h2>{zh ? "专家网络与交付体系" : "Expert network & delivery system"}</h2><p>{zh ? "连接高校、研究机构与产业专家，通过任务测试、样例校准、独立复核和版本管理组织生产。" : "Connect universities, research institutions and industry experts through task qualification, sample calibration, independent review and versioned production."}</p></div>
@@ -1356,6 +1339,7 @@ function PageBackdrop({ lang, path }) {
 export function PageContent({ route }) {
   const { lang, path } = route;
     if (path === "/") return <HomePage route={route} />;
+    if (DATA_TOPICS.some(t=>path==="/data/"+t.id)) return <DataTopicPage route={route}/>;
     if (path === "/products" || path === "/services") return <CatalogPage route={route} />;
     if (path === "/methodology") return <MethodologyPage route={route} />;
     if (path === "/delivery") return <DeliveryPage route={route} />;
@@ -1369,6 +1353,8 @@ export function PageContent({ route }) {
     if (path === "/trust") return <TrustPage route={route} />;
     if (path === "/about") return <AboutPage route={route} />;
     if (path === "/experts") return <ExpertNetworkPage route={route} />;
+    if (PHYSICAL_DIRECTIONS.some(d=>path==="/embodied/"+d.id)) return <PhysicalDirectionPage route={route}/>;
+    if (path === "/embodied") return <EmbodiedPage route={route} />;
     if (path === "/edge") return <AxisEdgePage route={route} />;
     if (path === "/contact") return <ContactPage route={route} />;
     return <NotFound route={route} />;

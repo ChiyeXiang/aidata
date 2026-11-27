@@ -21,7 +21,7 @@ export function SourceAtlas({lang='zh',navigate}) {
  </section>;
 }
 
-const chapters=[['all-products','产品目录','Catalogue'],['data-acquisition','数据求购','Data sourcing'],['interactive-samples','交互样例','Samples'],['research-network','专家与研究','Research']];
+const chapters=[['all-products','产品目录','Catalogue'],['data-acquisition','数据求购','Data sourcing'],['interactive-samples','交互样例','Samples'],['frontier-benchmarks','前沿基准','Benchmarks'],['research-network','专家与研究','Research']];
 export function ChapterNavigation({lang='zh'}){
  const [active,setActive]=useState('all-products');
  useEffect(()=>{let frame=0;const update=()=>{frame=0;let current=chapters[0][0];for(const [id] of chapters){const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<=180)current=id;}setActive(current);};const scroll=()=>{if(!frame)frame=requestAnimationFrame(update);};update();window.addEventListener('scroll',scroll,{passive:true});window.addEventListener('resize',scroll);return()=>{cancelAnimationFrame(frame);window.removeEventListener('scroll',scroll);window.removeEventListener('resize',scroll);};},[]);

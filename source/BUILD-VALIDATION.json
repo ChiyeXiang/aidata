@@ -1,16 +1,16 @@
 [
   {
     "build": "dist",
-    "html": 79,
-    "references_checked": 3000,
-    "public_files": 86,
+    "html": 110,
+    "references_checked": 11843,
+    "public_files": 130,
     "missing": 0
   },
   {
     "build": "dist-custom",
-    "html": 79,
-    "references_checked": 3000,
-    "public_files": 86,
+    "html": 110,
+    "references_checked": 11843,
+    "public_files": 130,
     "missing": 0
   }
 ]

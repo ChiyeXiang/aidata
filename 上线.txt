@@ -1,0 +1,6 @@
+AxisX R32 完整部署包
+原官网 /ai/data/：上传 deploy-ai-data 里面的全部内容。
+域名根目录：上传 deploy-root 里面的全部内容。
+不要混用两套构建；先备份旧站，完整覆盖后刷新 HTML 缓存。
+表单默认生成发往 Kevin@ziwuxx.com 的邮件草稿，由访客确认发送。
+完整说明：DEPLOYMENT.md；完整源码：source/。

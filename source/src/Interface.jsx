@@ -28,16 +28,14 @@ export function SiteRail({route}){
  return <aside className="ax-site-rail" aria-label={zh?'快速导航':'Quick navigation'}><span className="ax-rail-line"/><nav>{items.map(([icon,path,label])=><a href={`${BASE}/${route.lang}${path}`} className={route.path===path?'is-active':''} aria-current={route.path===path?'page':undefined} key={path} onClick={e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();route.navigate(path,route.lang);}}}><Icon name={icon}/><span>{label}</span></a>)}</nav><button aria-label={zh?'返回页首':'Back to top'} onClick={()=>window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}><Icon name="up"/></button></aside>;
 }
 export function Splash({routeKey,lang='en'}){
- const [visible,setVisible]=useState(false),[routePulse,setRoutePulse]=useState(0),timer=useRef(null);
+ const [visible,setVisible]=useState(false),[sequence,setSequence]=useState(0);
  useEffect(()=>{
   const media=window.matchMedia('(prefers-reduced-motion: reduce)');
-  const hide=()=>{clearTimeout(timer.current);setVisible(false);};
-  let seen=false;try{seen=sessionStorage.getItem('axisx-brand-entry-v24')==='1';}catch{}
-  if(!seen&&!media.matches){setVisible(true);timer.current=setTimeout(hide,820);try{sessionStorage.setItem('axisx-brand-entry-v24','1');}catch{}}
-  const navigation=()=>{hide();if(!media.matches)setRoutePulse(x=>x+1);};
-  const preference=()=>{if(media.matches){hide();setRoutePulse(0);}};
-  window.addEventListener('axisx:navigation',navigation);media.addEventListener?.('change',preference);
-  return()=>{clearTimeout(timer.current);window.removeEventListener('axisx:navigation',navigation);media.removeEventListener?.('change',preference);};
- },[]);
- return <>{visible&&<div className="ax-route-splash" aria-hidden="true"><div className="ax-loading-word"><span>AxisX</span><span className="ax-loading-fill">AxisX</span></div><span className="ax-loading-label">{lang==='zh'?'专业数据 · 可验证交付':'EXPERT DATA · VERIFIABLE DELIVERY'}</span><div className="ax-loading-track"><i/></div></div>}{routePulse>0&&<div key={routePulse} className="ax-route-pulse" aria-hidden="true"/>}</>;
+  let timer;
+  const show=()=>{clearTimeout(timer);if(media.matches){setVisible(false);return;}setSequence(x=>x+1);setVisible(true);timer=setTimeout(()=>setVisible(false),580);};
+  const preference=()=>{if(media.matches){clearTimeout(timer);setVisible(false);}};
+  show();window.addEventListener('axisx:navigation',show);media.addEventListener?.('change',preference);
+  return()=>{clearTimeout(timer);window.removeEventListener('axisx:navigation',show);media.removeEventListener?.('change',preference);};
+ },[routeKey]);
+ return visible?<div key={sequence} className="ax-route-splash ax-route-renewal" aria-hidden="true"><div className="rs-route-aperture"/><div className="rs-route-reticle"/><div className="ax-loading-word"><span>AxisX</span><span className="ax-loading-fill">AxisX</span></div><span className="ax-loading-label">{lang==='zh'?'专业数据 · 探索下一代能力':'EXPERT DATA · THE NEXT CAPABILITY'}</span></div>:null;
 }

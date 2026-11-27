@@ -10,13 +10,13 @@
   function normalizedFile(e,file){const i=Number(file);return Number.isFinite(i)?Math.min(e.inputs.length-1,Math.max(0,Math.floor(i))):0;}
   function parseLink(search){
     const p=new URLSearchParams(search),id=p.get('dataset'),e=exampleFor(id);if(!knownDirection(id))return null;
-    const view=['sample','trace','spec'].includes(p.get('view'))?p.get('view'):e?'sample':'spec';
+    const view=['sample','trace','spec','demo'].includes(p.get('view'))?p.get('view'):e?'sample':'spec';
     return {id,view:!e&&view==='trace'?'sample':view,step:e?normalizedStep(e,p.get('step')):0,file:e?normalizedFile(e,p.get('file')):0};
   }
   function buildLink(href,id,view='sample',step=0,file=0){
     if(!knownDirection(id))return null;const url=new URL(href),e=exampleFor(id);url.hash='';
     if(!e&&view==='trace')view='sample';
-    url.searchParams.set('dataset',id);url.searchParams.set('view',['sample','trace','spec'].includes(view)?view:'sample');
+    url.searchParams.set('dataset',id);url.searchParams.set('view',['sample','trace','spec','demo'].includes(view)?view:'sample');
     url.searchParams.delete('step');url.searchParams.delete('file');
     if(view==='trace'&&e)url.searchParams.set('step',String(normalizedStep(e,step)));
     if(view==='sample'&&e)url.searchParams.set('file',String(normalizedFile(e,file)));
